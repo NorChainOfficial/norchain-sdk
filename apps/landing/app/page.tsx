@@ -1,7 +1,6 @@
 import Header from "../components/Header";
 import Hero from "../components/Hero";
 import NorChainOS from "../components/NorChainOS";
-import Features from "../components/Features";
 import ApplicationsEcosystem from "../components/ApplicationsEcosystem";
 import TokenEconomy from "../components/TokenEconomy";
 import EcosystemOverview from "../components/EcosystemOverview";
@@ -14,6 +13,7 @@ import Community from "../components/Community";
 import Footer from "../components/Footer";
 import ScrollToTop from "../components/ScrollToTop";
 import AgenticChatbot from "../components/AgenticChatbot";
+import ArchitectureShowcase from "../components/ArchitectureShowcase";
 
 export default function Home() {
   return (
@@ -21,7 +21,7 @@ export default function Home() {
       <Header />
       <Hero />
       <NorChainOS />
-      <Features />
+      <ArchitectureShowcase />
       <ApplicationsEcosystem />
       <TokenEconomy />
       <EcosystemOverview />
