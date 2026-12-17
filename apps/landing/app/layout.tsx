@@ -1,42 +1,33 @@
-import type { Metadata } from "next";
-import { ThemeProvider } from "@/components/theme-provider";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
+import type { ReactNode } from 'react';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
+import './globals.css';
+
+const sans = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title:
-    "NorChain - Blockchain for Good | Fast, Affordable, EVM Compatible",
+  metadataBase: new URL('https://norchain.org'),
+  title: { default: 'NorChain: the blockchain built in the open', template: '%s | NorChain' },
   description:
-    "The world's first blockchain with built-in charity. 3-second blocks, sub-cent fees, and every transaction funds education, renewable energy, and humanitarian aid.",
-  keywords: [
-    "blockchain",
-    "norchain",
-    "cryptocurrency",
-    "web3",
-    "defi",
-    "dex",
-    "charity blockchain",
-    "EVM compatible",
-    "fast blockchain",
-    "low fees",
-  ],
-  icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
-  },
+    'NorChain is an EVM-compatible blockchain. The explorer, exchange interface, API and SDK are developed in one public repository.',
+  icons: { icon: '/favicon.png', apple: '/favicon.png' },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { themeColor: '#060C1F' };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
-        <ThemeProvider defaultTheme="system" storageKey="norchain-theme">
-          {children}
-        </ThemeProvider>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

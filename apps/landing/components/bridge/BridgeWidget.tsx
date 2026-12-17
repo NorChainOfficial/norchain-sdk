@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { createPublicClient, createWalletClient, custom, parseUnits, type Address } from 'viem';
 import { bsc } from 'viem/chains';
+import { network } from '@/lib/site';
 
 // Add ethereum type to Window
 declare global {
@@ -17,7 +18,6 @@ type BridgeToken = 'BNB' | 'USDT' | 'ETH';
 interface TokenInfo {
   readonly name: string;
   readonly symbol: string;
-  readonly icon: string;
   readonly minAmount: string;
   readonly maxAmount: string;
   readonly bridgeAddress: Address;
@@ -30,7 +30,6 @@ const BRIDGE_CONTRACTS: Record<BridgeToken, TokenInfo> = {
   BNB: {
     name: 'Binance Coin',
     symbol: 'BNB',
-    icon: '💎',
     minAmount: '0.01',
     maxAmount: '10',
     bridgeAddress: '0x9bEFFFa3b43D34a2B470DA21aab3CA3263D0e8C0',
@@ -39,7 +38,6 @@ const BRIDGE_CONTRACTS: Record<BridgeToken, TokenInfo> = {
   USDT: {
     name: 'Tether USD',
     symbol: 'USDT',
-    icon: '💵',
     minAmount: '10',
     maxAmount: '50000',
     bridgeAddress: '0x7E1c4448A9d87d5C5478B86085AF4e3715a06f48',
@@ -49,7 +47,6 @@ const BRIDGE_CONTRACTS: Record<BridgeToken, TokenInfo> = {
   ETH: {
     name: 'Ethereum',
     symbol: 'ETH',
-    icon: '💠',
     minAmount: '0.005',
     maxAmount: '5',
     bridgeAddress: '0x99883F508F41Ad3750695E68B456A50909f0F3Fe',
@@ -272,7 +269,7 @@ export default function BridgeWidget() {
 
       // Execute bridge
       setStatus('bridging');
-      setStatusMessage(`Bridging ${amount} ${tokenInfo.symbol} to Nor Chain...`);
+      setStatusMessage(`Bridging ${amount} ${tokenInfo.symbol} to NorChain...`);
 
       let bridgeTx: `0x${string}`;
 
@@ -310,7 +307,7 @@ export default function BridgeWidget() {
       const fee = (parseFloat(amount) * 0.002).toFixed(6);
       const received = (parseFloat(amount) - parseFloat(fee)).toFixed(6);
       setStatusMessage(
-        `Success! ${received} W${tokenInfo.symbol} will arrive on Nor Chain in ~30 seconds. Fee: ${fee} ${tokenInfo.symbol} (0.2%)`
+        `Success! ${received} W${tokenInfo.symbol} will be sent to your NorChain address. Fee: ${fee} ${tokenInfo.symbol} (0.2%)`
       );
 
       // Reset form
@@ -324,9 +321,9 @@ export default function BridgeWidget() {
 
   return (
     <div className="max-w-xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-2xl p-8">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">Bridge to Nor Chain</h2>
-        <p className="text-gray-600 mb-6">Transfer assets from BSC to Nor in 30 seconds</p>
+      <div className="bg-white rounded-2xl border border-gray-200 p-6">
+        <h2 className="text-3xl font-bold text-gray-900 mb-2">Bridge to NorChain</h2>
+        <p className="text-gray-600 mb-6">Transfer assets from BNB Smart Chain</p>
 
         {/* Wallet Connection */}
         {!walletAddress ? (
@@ -334,7 +331,7 @@ export default function BridgeWidget() {
             <button
               onClick={connectWallet}
               disabled={status === 'connecting'}
-              className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold rounded-xl transition-colors shadow-md"
+              className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-semibold rounded-xl transition-colors"
               aria-label="Connect MetaMask wallet"
             >
               {status === 'connecting' ? 'Connecting...' : 'Connect MetaMask'}
@@ -370,7 +367,6 @@ export default function BridgeWidget() {
                   }`}
                   aria-label={`Select ${info.name}`}
                 >
-                  <div className="text-3xl mb-2">{info.icon}</div>
                   <div className="font-semibold text-gray-900">{info.symbol}</div>
                 </button>
               );
@@ -415,7 +411,7 @@ export default function BridgeWidget() {
             disabled={!walletAddress || status === 'approving' || status === 'bridging'}
           />
           <p className="text-xs text-gray-500 mt-1">
-            The address that will receive W{tokenInfo.symbol} on Nor Chain
+            The address that will receive W{tokenInfo.symbol} on NorChain
           </p>
         </div>
 
@@ -434,9 +430,6 @@ export default function BridgeWidget() {
               <span className="text-gray-900">You Receive:</span>
               <span className="text-green-600">{(parseFloat(amount) * 0.998).toFixed(6)} W{tokenInfo.symbol}</span>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
-              ⏱️ Estimated time: 30 seconds
-            </p>
           </div>
         )}
 
@@ -450,8 +443,8 @@ export default function BridgeWidget() {
             status === 'approving' ||
             status === 'bridging'
           }
-          className="w-full h-14 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold rounded-xl transition-all shadow-lg disabled:cursor-not-allowed"
-          aria-label="Bridge tokens to Nor Chain"
+          className="w-full h-14 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-bold rounded-xl transition-all  disabled:cursor-not-allowed"
+          aria-label="Bridge tokens to NorChain"
         >
           {status === 'approving' && 'Approving...'}
           {status === 'bridging' && 'Bridging...'}
@@ -519,9 +512,8 @@ export default function BridgeWidget() {
           <h3 className="font-semibold text-gray-900 mb-2">Network Information</h3>
           <div className="text-xs text-gray-600 space-y-1">
             <p><strong>From:</strong> BSC Mainnet (Chain ID: 56)</p>
-            <p><strong>To:</strong> Nor Chain (Chain ID: 65001)</p>
+            <p><strong>To:</strong> NorChain (Chain ID: {network.chainId})</p>
             <p><strong>Bridge Fee:</strong> 0.2%</p>
-            <p><strong>Time:</strong> ~30 seconds</p>
           </div>
         </div>
       </div>
