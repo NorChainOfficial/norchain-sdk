@@ -56,7 +56,7 @@ export default function Footer() {
           ))}
         </nav>
         <div className="footer-end">
-          <p>© {new Date().getFullYear()} NorChain. Photos: Sami Matias Breilin and Keith Häsler on Unsplash</p>
+          <p>© {new Date().getFullYear()} NorChain.</p>
           <ul>
             {channels.map(({ name, href }) => (
               <li key={name}>
