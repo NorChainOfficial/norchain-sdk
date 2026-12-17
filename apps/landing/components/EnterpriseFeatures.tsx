@@ -83,18 +83,9 @@ export default function EnterpriseFeatures(): JSX.Element {
             </h2>
             <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-24 h-1.5 bg-gradient-to-r from-purple-600 via-violet-600 to-purple-500 rounded-full" />
           </div>
-          <p className="text-lg sm:text-2xl text-gray-400 font-light max-w-4xl mx-auto leading-relaxed mb-8">
+          <p className="text-lg sm:text-2xl text-gray-400 font-light max-w-4xl mx-auto leading-relaxed">
             Production-ready blockchain infrastructure designed for enterprises and institutions
           </p>
-          <div className="inline-flex items-center gap-4 bg-gray-900/60 backdrop-blur-xl border border-purple-700/50 px-8 py-5 rounded-3xl shadow-2xl">
-            <div className="relative">
-              <div className="h-4 w-4 bg-purple-400 rounded-full animate-pulse" />
-              <div className="absolute inset-0 h-4 w-4 bg-purple-400 rounded-full animate-ping opacity-30" />
-            </div>
-            <span className="text-gray-200 font-medium text-xl">
-              Trusted by 127+ Development Teams
-            </span>
-          </div>
         </div>
 
         {/* Dribbble-style enterprise features grid */}

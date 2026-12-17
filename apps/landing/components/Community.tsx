@@ -24,7 +24,6 @@ export default function Community() {
     readonly name: string;
     readonly Icon: LucideIcon;
     readonly url: string;
-    readonly members: string;
     readonly description: string;
     readonly color: string;
   }[] = [
@@ -32,7 +31,6 @@ export default function Community() {
       name: "Discord",
       Icon: MessageSquare,
       url: "https://discord.gg/GjXguAsN",
-      members: "5,000+",
       description: "Join our community discussions",
       color: "from-indigo-500 to-purple-600",
     },
@@ -40,7 +38,6 @@ export default function Community() {
       name: "Twitter/X",
       Icon: Twitter,
       url: "https://x.com/NorChaiin",
-      members: "12,000+",
       description: "Latest updates and announcements",
       color: "from-blue-400 to-cyan-500",
     },
@@ -48,7 +45,6 @@ export default function Community() {
       name: "Telegram",
       Icon: Send,
       url: "https://t.me/norchain",
-      members: "8,000+",
       description: "Real-time chat with the team",
       color: "from-cyan-500 to-blue-600",
     },
@@ -56,7 +52,6 @@ export default function Community() {
       name: "GitHub",
       Icon: Github,
       url: "https://github.com/NorChainOfficial",
-      members: "500+ stars",
       description: "Open source contributions",
       color: "from-gray-600 to-slate-700",
     },
@@ -64,7 +59,6 @@ export default function Community() {
       name: "Medium",
       Icon: FileText,
       url: "https://medium.com/@nor",
-      members: "3,000+",
       description: "Technical articles and updates",
       color: "from-green-500 to-emerald-600",
     },
@@ -72,7 +66,6 @@ export default function Community() {
       name: "YouTube",
       Icon: Youtube,
       url: "https://www.youtube.com/@NorChain",
-      members: "2,000+",
       description: "Tutorials and demos",
       color: "from-red-500 to-pink-600",
     },
@@ -129,9 +122,6 @@ export default function Community() {
                     <h3 className="text-xl font-bold mb-2 text-white group-hover:text-purple-300 transition-colors duration-300">
                       {social.name}
                     </h3>
-                    <div className="text-purple-400 text-sm mb-3 font-semibold">
-                      {social.members}
-                    </div>
                     <p className="text-gray-400 text-base leading-relaxed group-hover:text-gray-300 transition-colors duration-300">
                       {social.description}
                     </p>

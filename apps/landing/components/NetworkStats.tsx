@@ -2,40 +2,77 @@
 
 import { useEffect, useState } from "react";
 
+type Stat = {
+  label: string;
+  value: string;
+  subtext: string;
+  highlight: boolean;
+  isStatus?: boolean;
+  icon: string;
+};
+
+const ICONS = {
+  block: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547A8.014 8.014 0 004 21h4.722a8.014 8.014 0 00.962-3.428L10 16.5l.316 1.072A8.014 8.014 0 0011.278 21H16a8.014 8.014 0 00-.244-5.572z",
+  uptime: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+  response: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+  developers: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
+  calls: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+  status: "M13 10V3L4 14h7v7l9-11h-7z",
+};
+
+// Only real values are shown. Anything the API/RPC does not return stays null and is hidden.
+type LiveStats = {
+  latestBlock: number | null;
+  apiUptime: number | null;
+  responseTime: number | null;
+  activeDevelopers: number | null;
+  dailyRequests: number | null;
+};
+
+const EMPTY: LiveStats = {
+  latestBlock: null,
+  apiUptime: null,
+  responseTime: null,
+  activeDevelopers: null,
+  dailyRequests: null,
+};
+
+const num = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
+
 export default function NetworkStats() {
-  const [currentBlock, setCurrentBlock] = useState(7542);
-  const [apiUptime, setApiUptime] = useState(99.9);
-  const [responseTime, setResponseTime] = useState(85);
-  const [activeDevelopers, setActiveDevelopers] = useState(127);
-  const [dailyRequests, setDailyRequests] = useState(2847000);
-  const [totalApiCalls, setTotalApiCalls] = useState(45283000);
+  const [live, setLive] = useState<LiveStats>(EMPTY);
+  // null = still checking, true = we got real data, false = no source answered
+  const [online, setOnline] = useState<boolean | null>(null);
 
   useEffect(() => {
     const updateStats = async () => {
-      try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-        
-        // Try to get stats from API first
+      const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+      if (API_URL) {
         try {
-          const statsResponse = await fetch(`${API_URL}/stats`);
+          const statsResponse = await fetch(`${API_URL}/stats`, { signal: AbortSignal.timeout(5000) });
           if (statsResponse.ok) {
             const statsData = await statsResponse.json();
             const stats = statsData.result || statsData.data || statsData;
-            
-            if (stats.latestBlock) setCurrentBlock(stats.latestBlock);
-            if (stats.apiUptime !== undefined) setApiUptime(stats.apiUptime);
-            if (stats.responseTime !== undefined) setResponseTime(stats.responseTime);
-            if (stats.activeDevelopers !== undefined) setActiveDevelopers(stats.activeDevelopers);
-            if (stats.dailyRequests !== undefined) setDailyRequests(stats.dailyRequests);
-            if (stats.totalApiCalls !== undefined) setTotalApiCalls(stats.totalApiCalls);
+            setLive({
+              latestBlock: num(stats.latestBlock),
+              apiUptime: num(stats.apiUptime),
+              responseTime: num(stats.responseTime),
+              activeDevelopers: num(stats.activeDevelopers),
+              dailyRequests: num(stats.dailyRequests),
+            });
+            setOnline(true);
             return;
           }
-        } catch (apiError) {
-          console.warn("API not available, falling back to RPC");
+        } catch {
+          // fall through to RPC
         }
-        
-        // Fallback to RPC if API is not available
+      }
+
+      try {
         const response = await fetch("https://rpc.norchain.org", {
+          signal: AbortSignal.timeout(5000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -47,16 +84,13 @@ export default function NetworkStats() {
         });
         const data = await response.json();
         const blockHeight = parseInt(data.result, 16);
-
-        setCurrentBlock(blockHeight);
-        // Simulate API performance metrics based on block height
-        setApiUptime(99.9 + (Math.random() * 0.09));
-        setResponseTime(75 + Math.random() * 20);
-        setActiveDevelopers(120 + Math.floor(Math.random() * 15));
-        setDailyRequests(Math.floor(blockHeight * 377)); // Average API calls per block
-        setTotalApiCalls(Math.floor(blockHeight * 6000)); // Historical API calls
-      } catch (error) {
-        console.error("Error fetching stats:", error);
+        if (!Number.isFinite(blockHeight)) throw new Error("Invalid block number");
+        // The RPC only tells us the block height; everything else stays unknown.
+        setLive({ ...EMPTY, latestBlock: blockHeight });
+        setOnline(true);
+      } catch {
+        setLive(EMPTY);
+        setOnline(false);
       }
     };
 
@@ -65,51 +99,32 @@ export default function NetworkStats() {
     return () => clearInterval(interval);
   }, []);
 
-  const stats = [
+  const candidates: (Stat | null)[] = [
+    live.latestBlock !== null
+      ? { label: "Current Block", value: live.latestBlock.toLocaleString(), subtext: "Latest block on NorChain", highlight: false, icon: ICONS.block }
+      : null,
+    live.apiUptime !== null
+      ? { label: "API Uptime", value: `${live.apiUptime.toFixed(2)}%`, subtext: "Reported by the NorChain API", highlight: true, icon: ICONS.uptime }
+      : null,
+    live.responseTime !== null
+      ? { label: "Response Time", value: `${Math.round(live.responseTime)}ms`, subtext: "Average API response", highlight: false, icon: ICONS.response }
+      : null,
+    live.activeDevelopers !== null
+      ? { label: "Active Developers", value: live.activeDevelopers.toLocaleString(), subtext: "Building on NorChain", highlight: false, icon: ICONS.developers }
+      : null,
+    live.dailyRequests !== null
+      ? { label: "Daily API Calls", value: `${(live.dailyRequests / 1000000).toFixed(1)}M`, subtext: "Requests processed", highlight: false, icon: ICONS.calls }
+      : null,
     {
-      label: "Current Block",
-      value: currentBlock.toLocaleString(),
-      subtext: "3 second blocks",
+      label: "Network Status",
+      value: online === null ? "Checking…" : online ? "Online" : "Unavailable",
+      subtext: online === false ? "Live data could not be loaded right now" : "Live data from the network",
       highlight: false,
-      icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547A8.014 8.014 0 004 21h4.722a8.014 8.014 0 00.962-3.428L10 16.5l.316 1.072A8.014 8.014 0 0011.278 21H16a8.014 8.014 0 00-.244-5.572z"
-    },
-    {
-      label: "API Uptime",
-      value: `${apiUptime.toFixed(2)}%`,
-      subtext: "Enterprise SLA",
-      highlight: true,
-      icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-    },
-    {
-      label: "Response Time",
-      value: `${Math.round(responseTime)}ms`,
-      subtext: "Average API response",
-      highlight: false,
-      icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-    },
-    {
-      label: "Active Developers",
-      value: activeDevelopers.toLocaleString(),
-      subtext: "Building on NorChain",
-      highlight: false,
-      icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-    },
-    {
-      label: "Daily API Calls",
-      value: `${(dailyRequests / 1000000).toFixed(1)}M`,
-      subtext: "Requests processed",
-      highlight: false,
-      icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-    },
-    {
-      label: "Infrastructure Status",
-      value: "Operational",
-      subtext: "All systems online",
-      highlight: false,
-      isStatus: true,
-      icon: "M13 10V3L4 14h7v7l9-11h-7z"
+      isStatus: online === true,
+      icon: ICONS.status,
     },
   ];
+  const stats = candidates.filter((s): s is Stat => s !== null);
 
   return (
     <section id="network-stats" className="py-20 bg-gradient-to-b from-black via-gray-950 to-black scroll-mt-8 relative overflow-hidden">
@@ -134,11 +149,11 @@ export default function NetworkStats() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-          {stats.map((stat, index) => (
+        <div className="flex flex-wrap justify-center gap-8 mb-16">
+          {stats.map((stat) => (
             <div
               key={stat.label}
-              className="group hover:scale-105 transition-all duration-300"
+              className="group w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] hover:scale-105 transition-all duration-300"
             >
               <div className="relative">
                 <div className={`absolute inset-0 ${

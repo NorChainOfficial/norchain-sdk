@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Zap, Activity, Users, Blocks } from "lucide-react";
+import { Zap, Code2, Coins, Blocks } from "lucide-react";
 import { Globe } from "./Globe";
 
 export default function Hero() {
-  const [blockHeight, setBlockHeight] = useState(7542);
-  const [apiUptime, setApiUptime] = useState(99.9);
-  const [apiResponseTime, setApiResponseTime] = useState(85);
-  const [activeDevs, setActiveDevs] = useState(127);
+  // Only real data from the RPC endpoint. null = not (yet) available.
+  const [blockHeight, setBlockHeight] = useState<number | null>(null);
+  const [rpcOnline, setRpcOnline] = useState<boolean | null>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const updateInfrastructureStats = async () => {
       try {
         const response = await fetch("https://rpc.norchain.org", {
+          signal: AbortSignal.timeout(5000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -26,13 +26,14 @@ export default function Hero() {
         });
         const data = await response.json();
         const height = parseInt(data.result, 16);
-        setBlockHeight(height);
-        
-        setApiUptime(99.9 + Math.random() * 0.09);
-        setApiResponseTime(80 + Math.random() * 20);
-        setActiveDevs(120 + Math.floor(Math.random() * 15));
+        if (Number.isFinite(height)) {
+          setBlockHeight(height);
+          setRpcOnline(true);
+        } else {
+          setRpcOnline(false);
+        }
       } catch (error) {
-        console.error("Error fetching infrastructure stats:", error);
+        setRpcOnline(false);
       }
     };
 
@@ -121,15 +122,19 @@ export default function Hero() {
               {/* Status badge with modern styling */}
               <div className="inline-flex items-center gap-2 sm:gap-4 bg-gray-900/60 backdrop-blur-xl border border-gray-700/50 px-4 sm:px-8 py-3 sm:py-5 rounded-3xl mb-6 sm:mb-8 hover:bg-gray-900/80 transition-all duration-300 shadow-2xl">
                 <div className="relative">
-                  <div className="h-4 w-4 bg-emerald-400 rounded-full animate-pulse" />
-                  <div className="absolute inset-0 h-4 w-4 bg-emerald-400 rounded-full animate-ping opacity-30" />
+                  <div className={`h-4 w-4 rounded-full ${rpcOnline ? "bg-emerald-400 animate-pulse" : "bg-gray-500"}`} />
+                  {rpcOnline && (
+                    <div className="absolute inset-0 h-4 w-4 bg-emerald-400 rounded-full animate-ping opacity-30" />
+                  )}
                 </div>
                 <span className="text-gray-200 font-medium text-sm sm:text-xl">
-                  Live Network
+                  {rpcOnline === null ? "Connecting to network" : rpcOnline ? "Live Network" : "Network status unavailable"}
                 </span>
-                <div className="text-cyan-400 font-bold text-sm sm:text-xl">
-                  {apiUptime.toFixed(1)}%
-                </div>
+                {rpcOnline && blockHeight !== null && (
+                  <div className="text-cyan-400 font-bold text-sm sm:text-xl">
+                    #{blockHeight.toLocaleString()}
+                  </div>
+                )}
               </div>
 
               {/* NorChain OS Badge */}
@@ -151,11 +156,6 @@ export default function Hero() {
             {/* Right: Interactive Globe */}
             <div className="order-1 lg:order-2">
               <Globe className="scale-90 lg:scale-100" />
-              <div className="text-center mt-6 hidden lg:block">
-                <p className="text-sm text-gray-400 font-medium">
-                  <span className="text-cyan-400 font-bold">15+</span> Global Infrastructure Nodes
-                </p>
-              </div>
             </div>
 
           </div>
@@ -163,10 +163,10 @@ export default function Hero() {
           {/* Modern stats grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-12 sm:mb-20">
             {[
-              { value: blockHeight.toLocaleString(), label: "Blocks Processed", color: "from-cyan-400 to-blue-500", Icon: Blocks },
-              { value: `${apiUptime.toFixed(1)}%`, label: "Network Uptime", color: "from-emerald-400 to-green-500", Icon: Zap },
-              { value: `${Math.round(apiResponseTime)}ms`, label: "API Response", color: "from-blue-400 to-violet-500", Icon: Activity },
-              { value: `${activeDevs}+`, label: "Active Builders", color: "from-violet-400 to-purple-500", Icon: Users }
+              { value: blockHeight !== null ? blockHeight.toLocaleString() : "—", label: "Latest Block", color: "from-cyan-400 to-blue-500", Icon: Blocks },
+              { value: "3s", label: "Block Time", color: "from-emerald-400 to-green-500", Icon: Zap },
+              { value: "EVM", label: "Compatible", color: "from-blue-400 to-violet-500", Icon: Code2 },
+              { value: "NOR", label: "Native Token", color: "from-violet-400 to-purple-500", Icon: Coins }
             ].map((stat, index) => (
               <div key={index} className="group text-center hover:scale-105 transition-all duration-300">
                 <div className="relative mb-6">

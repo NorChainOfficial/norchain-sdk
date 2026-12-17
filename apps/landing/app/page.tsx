@@ -12,7 +12,7 @@ import FAQ from "../components/FAQ";
 import Community from "../components/Community";
 import Footer from "../components/Footer";
 import ScrollToTop from "../components/ScrollToTop";
-import AgenticChatbot from "../components/AgenticChatbot";
+// AgenticChatbot is hidden until it gives real, accurate answers.
 import ArchitectureShowcase from "../components/ArchitectureShowcase";
 
 export default function Home() {
@@ -33,7 +33,6 @@ export default function Home() {
       <Community />
       <Footer />
       <ScrollToTop />
-      <AgenticChatbot />
     </div>
   );
 }

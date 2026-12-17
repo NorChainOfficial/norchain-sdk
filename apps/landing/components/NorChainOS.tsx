@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Layers, Coins, Building2, Code2, CreditCard, PieChart, MessageSquare, RefreshCw, Landmark, Shield, Users, Gauge, Zap, TrendingUp, Lock, Globe, Sparkles, CheckCircle2 } from "lucide-react";
+import { Layers, Coins, Building2, Code2, CreditCard, PieChart, MessageSquare, RefreshCw, Landmark, Shield, Gauge, TrendingUp, Lock, Globe, Sparkles, CheckCircle2 } from "lucide-react";
 import { NumberTicker } from "./NumberTicker";
 
 export default function NorChainOS() {
@@ -213,12 +213,10 @@ export default function NorChainOS() {
             </div>
 
             {/* Stats Bar */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+            <div className="grid grid-cols-2 gap-4 mb-16 max-w-xl mx-auto">
               {[
-                { value: 8, suffix: "", label: "Integrated Applications", Icon: Layers },
-                { value: 99.9, suffix: "%", label: "Platform Uptime", Icon: Zap, decimalPlaces: 1 },
-                { value: 100, suffix: "%", label: "NOR Powered", Icon: Coins },
-                { value: 127, suffix: "+", label: "Active Developers", Icon: Users }
+                { value: 8, suffix: "", label: "Integrated Applications", Icon: Layers, decimalPlaces: 0 },
+                { value: 100, suffix: "%", label: "NOR Powered", Icon: Coins, decimalPlaces: 0 }
               ].map((stat, idx) => (
                 <div key={idx} className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-4 text-center">
                   <div className="flex justify-center mb-2">
@@ -320,7 +318,7 @@ export default function NorChainOS() {
                   <p className="text-gray-400 text-lg leading-relaxed">
                     Traditional businesses need dozens of separate tools: payment processors, accounting software, messaging platforms,
                     trading infrastructure, compliance systems. <span className="text-white font-semibold">NorChain OS combines all of this
-                    into one unified platform</span>, reducing complexity by 90% and costs by 80%.
+                    into one unified platform</span>.
                   </p>
                 </div>
               </div>
