@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { LedgerService } from '../../src/modules/ledger/ledger.service';
 import { DataSource } from 'typeorm';
 
@@ -25,6 +26,7 @@ describe('Ledger Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     ledgerService = moduleFixture.get<LedgerService>(LedgerService);

@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { BridgeTransfer, BridgeChain, BridgeTransferStatus } from '../../src/modules/bridge/entities/bridge-transfer.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -18,6 +19,7 @@ describe('Bridge API Integration (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     bridgeTransferRepository = moduleFixture.get<Repository<BridgeTransfer>>(

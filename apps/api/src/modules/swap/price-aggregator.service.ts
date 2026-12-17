@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject } from '@nestjs/common';
 import { Cache } from 'cache-manager';
-import { ethers } from 'ethers';
 
 @Injectable()
 export class PriceAggregatorService {

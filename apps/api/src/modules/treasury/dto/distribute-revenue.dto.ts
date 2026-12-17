@@ -1,13 +1,5 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsNumberString,
-  Min,
-  Max,
-} from 'class-validator';
+import { IsString, IsOptional, IsNumberString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { DistributionType } from '../entities/revenue-distribution.entity';
 
 export class DistributeRevenueDto {
   @ApiProperty({

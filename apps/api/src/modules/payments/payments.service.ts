@@ -13,11 +13,7 @@ import {
   PaymentMethod,
 } from './entities/payment-invoice.entity';
 import { POSSession, POSSessionStatus } from './entities/pos-session.entity';
-import {
-  MerchantSettlement,
-  SettlementStatus,
-  SettlementType,
-} from './entities/merchant-settlement.entity';
+import { MerchantSettlement } from './entities/merchant-settlement.entity';
 import {
   Merchant,
   KYCTier,
@@ -26,10 +22,7 @@ import {
 import { Product } from './entities/product.entity';
 import { Price, BillingCycle } from './entities/price.entity';
 import { Customer } from './entities/customer.entity';
-import {
-  PaymentMethod as PaymentMethodEntity,
-  PaymentMethodKind,
-} from './entities/payment-method.entity';
+import { PaymentMethod as PaymentMethodEntity } from './entities/payment-method.entity';
 import { CheckoutSession } from './entities/checkout-session.entity';
 import { Payment } from './entities/payment.entity';
 import { Refund } from './entities/refund.entity';

@@ -12,7 +12,6 @@ import { randomBytes } from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   AssetProfile,
-  AssetType,
   TrustLevel,
   ReviewState,
   AttestationMethod,

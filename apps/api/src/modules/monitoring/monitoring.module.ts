@@ -5,7 +5,6 @@ import { PerformanceMonitorService } from './performance-monitor.service';
 import { PerformanceMonitorInterceptor } from './performance-monitor.interceptor';
 import { PrometheusService } from './services/prometheus.service';
 import { RpcService } from '@/common/services/rpc.service';
-import { CacheService } from '@/common/services/cache.service';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { CommonModule } from '@/common/common.module';
 

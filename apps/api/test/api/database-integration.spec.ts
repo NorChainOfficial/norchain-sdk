@@ -13,6 +13,7 @@ import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { Block } from '../../src/modules/block/entities/block.entity';
 import { Transaction } from '../../src/modules/transaction/entities/transaction.entity';
 import { User } from '../../src/modules/auth/entities/user.entity';
@@ -36,6 +37,7 @@ describe('Database Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     dataSource = moduleFixture.get<DataSource>(DataSource);

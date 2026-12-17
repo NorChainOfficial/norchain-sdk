@@ -23,8 +23,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { AuthService } from '../../src/modules/auth/auth.service';
 import { NotificationsService } from '../../src/modules/notifications/notifications.service';
 
@@ -41,6 +42,7 @@ describe('GDPR Compliance Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     authService = moduleFixture.get<AuthService>(AuthService);

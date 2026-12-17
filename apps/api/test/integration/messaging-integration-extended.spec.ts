@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { MessagingService } from '../../src/modules/messaging/messaging.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -25,6 +26,7 @@ describe('Messaging Integration Tests - Extended', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     messagingService = moduleFixture.get<MessagingService>(MessagingService);

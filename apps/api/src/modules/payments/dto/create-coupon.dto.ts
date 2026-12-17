@@ -6,7 +6,6 @@ import {
   IsBoolean,
   IsDateString,
   Min,
-  Max,
   Matches,
   Length,
 } from 'class-validator';

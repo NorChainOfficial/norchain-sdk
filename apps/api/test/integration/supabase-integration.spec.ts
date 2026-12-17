@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { SupabaseService } from '../../src/modules/supabase/supabase.service';
 import { SupabaseStorageService } from '../../src/modules/supabase/supabase-storage.service';
 
@@ -25,6 +26,7 @@ describe('Supabase Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     supabaseService = moduleFixture.get<SupabaseService>(SupabaseService);

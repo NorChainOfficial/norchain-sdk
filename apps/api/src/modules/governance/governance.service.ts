@@ -9,7 +9,6 @@ import { Repository } from 'typeorm';
 import {
   GovernanceProposal,
   ProposalStatus,
-  ProposalType,
 } from './entities/governance-proposal.entity';
 import { GovernanceVote, VoteChoice } from './entities/governance-vote.entity';
 import { CreateProposalDto } from './dto/create-proposal.dto';

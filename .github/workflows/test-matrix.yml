@@ -6,6 +6,20 @@ on:
   pull_request:
     branches: [main, develop]
 
+# Read by the API when the tests start it. Values are for CI only.
+env:
+  DB_HOST: localhost
+  DB_PORT: 5432
+  DB_USER: postgres
+  DB_PASSWORD: test
+  DB_NAME: norchain_test
+  REDIS_HOST: localhost
+  REDIS_PORT: 6379
+  RPC_URL: http://localhost:8545
+  CHAIN_ID: 65001
+  JWT_SECRET: ci-only-secret
+  HEALTH_MEMORY_LIMIT_MB: 4096
+
 jobs:
   code-quality:
     name: Code Quality Checks
@@ -80,6 +94,8 @@ jobs:
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:integration
 
   e2e-tests:
@@ -102,6 +118,8 @@ jobs:
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:e2e
 
   security-tests:
@@ -135,6 +153,8 @@ jobs:
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:integration -- --testPathPattern="security|iso27001"
       
   penetration-tests:
@@ -168,6 +188,8 @@ jobs:
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:integration -- --testPathPattern="penetration"
       
   codeql-analysis:
@@ -193,22 +215,70 @@ jobs:
 
   compliance-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: norchain_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:integration -- --testPathPattern="gdpr|sharia|compliance"
 
   blockchain-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: norchain_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - run: cd apps/api && npm ci
+      - name: Start a test node
+        run: docker run -d -p 8545:8545 --entrypoint anvil ghcr.io/foundry-rs/foundry:stable --host 0.0.0.0 --chain-id 65001 --block-time 3
       - run: cd apps/api && npm run test:integration -- --testPathPattern="blockchain"
 
   release-gate:

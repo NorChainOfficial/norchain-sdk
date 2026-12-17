@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { PolicyService } from '../../src/modules/policy/policy.service';
 import { PaymentsService } from '../../src/modules/payments/payments.service';
 import { BridgeService } from '../../src/modules/bridge/bridge.service';
@@ -27,6 +28,7 @@ describe('Policy Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     policyService = moduleFixture.get<PolicyService>(PolicyService);

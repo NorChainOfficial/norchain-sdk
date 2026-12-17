@@ -21,7 +21,6 @@ export interface PaginatedResponse<T> {
 export class PaginationInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const response = context.switchToHttp().getResponse<Response>();
-    const request = context.switchToHttp().getRequest();
 
     return next.handle().pipe(
       map((data) => {

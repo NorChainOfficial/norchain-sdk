@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { MetadataService } from '../../src/modules/metadata/metadata.service';
 import { RpcService } from '../../src/common/services/rpc.service';
 import { SupabaseStorageService } from '../../src/modules/supabase/supabase-storage.service';
@@ -27,6 +28,7 @@ describe('Metadata Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     metadataService = moduleFixture.get<MetadataService>(MetadataService);

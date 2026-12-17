@@ -2,7 +2,6 @@ import {
   Controller,
   Post,
   Get,
-  Patch,
   Body,
   Param,
   Query,
@@ -27,7 +26,7 @@ import { MetadataService } from './metadata.service';
 import { MetadataStorageService } from './metadata-storage.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { SubmitProfileDto } from './dto/submit-profile.dto';
-import { UploadMediaDto, MediaKind } from './dto/upload-media.dto';
+import { UploadMediaDto } from './dto/upload-media.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { Idempotent } from '@/common/decorators/idempotency.decorator';
 import { TrustLevel } from './entities/asset-profile.entity';

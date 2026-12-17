@@ -14,8 +14,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { CacheService } from '../../src/common/services/cache.service';
 import { AuthService } from '../../src/modules/auth/auth.service';
 
@@ -30,6 +31,7 @@ describe('ISO 27001 Security Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

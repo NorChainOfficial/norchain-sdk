@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { CacheService } from '../../src/common/services/cache.service';
 
 describe('Redis Integration Tests', () => {
@@ -23,6 +24,7 @@ describe('Redis Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     cacheService = moduleFixture.get<CacheService>(CacheService);

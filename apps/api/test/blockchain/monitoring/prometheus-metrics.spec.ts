@@ -6,8 +6,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
 
 describe('Monitoring & Telemetry Tests (BSC-Style)', () => {
   let app: INestApplication;
@@ -16,7 +17,7 @@ describe('Monitoring & Telemetry Tests (BSC-Style)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication();    configureApp(app);
     await app.init();
   });
 

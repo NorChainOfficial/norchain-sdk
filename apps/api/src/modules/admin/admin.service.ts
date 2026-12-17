@@ -6,10 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Validator, ValidatorStatus } from './entities/validator.entity';
-import {
-  SlashingEvent,
-  SlashingReason,
-} from './entities/slashing-event.entity';
+import { SlashingEvent } from './entities/slashing-event.entity';
 import { FeatureFlag } from './entities/feature-flag.entity';
 import { AuditLog, AuditAction } from './entities/audit-log.entity';
 import { CreateValidatorDto } from './dto/create-validator.dto';

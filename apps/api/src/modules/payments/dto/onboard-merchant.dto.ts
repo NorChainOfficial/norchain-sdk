@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsUrl, MaxLength } from 'class-validator';
+import { IsEnum, IsOptional, IsUrl } from 'class-validator';
 import { KYCTier, SettlementPreference } from '../entities/merchant.entity';
 
 export class OnboardMerchantDto {

@@ -11,8 +11,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { ConfigService } from '@nestjs/config';
 
 describe('API Integration Tests', () => {
@@ -28,6 +29,7 @@ describe('API Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

@@ -9,7 +9,7 @@ import { NftTransfer } from '../modules/token/entities/nft-transfer.entity';
 import { TokenHolder } from '../modules/token/entities/token-holder.entity';
 import { Contract } from '../modules/contract/entities/contract.entity';
 import { TokenMetadata } from '../modules/token/entities/token-metadata.entity';
-import { ApiUsage } from '../modules/stats/entities/api-usage.entity';
+import { ApiUsage } from '../modules/usage/entities/api-usage.entity';
 import { User } from '../modules/auth/entities/user.entity';
 import { ApiKey } from '../modules/auth/entities/api-key.entity';
 import { Notification } from '../modules/notifications/entities/notification.entity';

@@ -8,8 +8,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
 import { ProxyService } from '../../../src/modules/proxy/proxy.service';
 
 describe('JSON-RPC Compliance Tests', () => {
@@ -22,6 +23,7 @@ describe('JSON-RPC Compliance Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     proxyService = moduleFixture.get<ProxyService>(ProxyService);

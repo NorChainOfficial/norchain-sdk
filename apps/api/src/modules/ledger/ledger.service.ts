@@ -33,7 +33,7 @@ import {
   JournalLineDto,
 } from './dto/create-journal-entry.dto';
 import { ClosePeriodDto } from './dto/close-period.dto';
-import { CalculateVatDto, VatRate, VatType } from './dto/calculate-vat.dto';
+import { CalculateVatDto, VatType } from './dto/calculate-vat.dto';
 import {
   GetFinancialReportDto,
   ReportType,

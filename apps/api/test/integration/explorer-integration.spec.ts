@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { ExplorerStatsController } from '../../src/modules/explorer/explorer-stats.controller';
 import { ExplorerBlocksController } from '../../src/modules/explorer/explorer-blocks.controller';
 import { ExplorerTransactionsController } from '../../src/modules/explorer/explorer-transactions.controller';
@@ -35,6 +36,7 @@ describe('Explorer Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     statsController = moduleFixture.get<ExplorerStatsController>(ExplorerStatsController);

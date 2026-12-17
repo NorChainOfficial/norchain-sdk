@@ -7,7 +7,6 @@ import {
   Query,
   UseGuards,
   Request,
-  Headers,
   ParseUUIDPipe,
   ParseIntPipe,
   DefaultValuePipe,

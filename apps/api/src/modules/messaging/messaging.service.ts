@@ -19,7 +19,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 import { ManageGroupMemberDto } from './dto/manage-group-member.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { createHash, randomBytes } from 'crypto';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class MessagingService {

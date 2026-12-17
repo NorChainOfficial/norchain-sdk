@@ -19,6 +19,7 @@
       "isolatedModules": true
     }
   },
-  "maxWorkers": 1
+  "maxWorkers": 1,
+  "workerIdleMemoryLimit": "1GB"
 }
 

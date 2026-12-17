@@ -22,7 +22,6 @@ import { PolicyService } from './policy.service';
 import { PolicyCheckDto } from './dto/policy-check.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { ErrorResponseDto } from '@/common/dto/error-response.dto';
-import { PolicyCheckStatus } from './entities/policy-check.entity';
 
 @ApiTags('Policy')
 @Controller('policy')

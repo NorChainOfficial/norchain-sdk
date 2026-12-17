@@ -1,10 +1,5 @@
-import { Controller, Get, Post, Body, Query, Param } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AIService } from './ai.service';
 import { Public } from '@/common/decorators/public.decorator';
 import { AnalyzeTransactionDto } from './dto/analyze-transaction.dto';

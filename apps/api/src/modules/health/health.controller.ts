@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   HealthCheckService,
   HealthCheck,
@@ -17,6 +18,7 @@ export class HealthController {
     private db: TypeOrmHealthIndicator,
     private memory: MemoryHealthIndicator,
     private disk: DiskHealthIndicator,
+    private config: ConfigService,
   ) {}
 
   @Public()
@@ -24,10 +26,13 @@ export class HealthController {
   @HealthCheck()
   @ApiOperation({ summary: 'Health check' })
   check() {
+    const memoryLimit =
+      Number(this.config.get('HEALTH_MEMORY_LIMIT_MB', 150)) * 1024 * 1024;
+
     return this.health.check([
       () => this.db.pingCheck('database'),
-      () => this.memory.checkHeap('memory_heap', 150 * 1024 * 1024),
-      () => this.memory.checkRSS('memory_rss', 150 * 1024 * 1024),
+      () => this.memory.checkHeap('memory_heap', memoryLimit),
+      () => this.memory.checkRSS('memory_rss', memoryLimit),
       () =>
         this.disk.checkStorage('storage', {
           path: '/',
