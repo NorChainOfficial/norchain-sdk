@@ -32,6 +32,7 @@ import {
 } from './entities/subscription.entity';
 import { Dispute, DisputeStatus } from './entities/dispute.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
+import { Wallet } from '../wallet/entities/wallet.entity';
 import { Coupon, CouponType, CouponStatus } from './entities/coupon.entity';
 import { CreateInvoiceDto } from './dto/create-invoice.dto';
 import { CreatePOSSessionDto } from './dto/create-pos-session.dto';
@@ -92,12 +93,24 @@ export class PaymentsService {
     private readonly webhookEndpointRepository: Repository<WebhookEndpoint>,
     @InjectRepository(Coupon)
     private readonly couponRepository: Repository<Coupon>,
+    @InjectRepository(Wallet)
+    private readonly walletRepository: Repository<Wallet>,
     private readonly rpcService: RpcService,
     private readonly policyService: PolicyService,
     private readonly ledgerService: LedgerService,
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
   ) {}
+
+  /**
+   * Users don't belong to separate organizations yet: a user's organization ID
+   * is their own user ID. Change this check when real organizations arrive.
+   */
+  private assertOwnsOrg(orgId: string, userId: string): void {
+    if (!userId || orgId !== userId) {
+      throw new ForbiddenException('Not authorized for this organization');
+    }
+  }
 
   /**
    * Create a payment invoice
@@ -410,6 +423,8 @@ export class PaymentsService {
     dto: CreateCheckoutSessionDto,
     userId: string,
   ): Promise<CheckoutSession & { payUrl: string }> {
+    this.assertOwnsOrg(dto.merchantId, userId);
+
     // Verify merchant exists and is active
     const merchant = await this.merchantRepository.findOne({
       where: { orgId: dto.merchantId, active: true },
@@ -779,6 +794,8 @@ export class PaymentsService {
    * Create a product
    */
   async createProduct(dto: CreateProductDto, userId: string): Promise<Product> {
+    this.assertOwnsOrg(dto.orgId, userId);
+
     const product = this.productRepository.create({
       orgId: dto.orgId,
       name: dto.name,
@@ -802,6 +819,7 @@ export class PaymentsService {
     if (!product) {
       throw new NotFoundException(`Product ${dto.productId} not found`);
     }
+    this.assertOwnsOrg(product.orgId, userId);
 
     const price = this.priceRepository.create({
       productId: dto.productId,
@@ -833,6 +851,8 @@ export class PaymentsService {
     dto: CreateCustomerDto,
     userId: string,
   ): Promise<Customer> {
+    this.assertOwnsOrg(dto.orgId, userId);
+
     // Validate: must have either address or email
     if (!dto.address && !dto.email) {
       throw new BadRequestException(
@@ -859,6 +879,8 @@ export class PaymentsService {
     dto: CreateCheckoutSessionWithLineItemsDto,
     userId: string,
   ): Promise<CheckoutSession & { payUrl: string }> {
+    this.assertOwnsOrg(dto.orgId, userId);
+
     // Verify merchant exists
     const merchant = await this.merchantRepository.findOne({
       where: { orgId: dto.orgId, active: true },
@@ -875,11 +897,13 @@ export class PaymentsService {
     for (const item of dto.lineItems) {
       const price = await this.priceRepository.findOne({
         where: { id: item.priceId, active: true },
+        relations: ['product'],
       });
 
       if (!price) {
         throw new NotFoundException(`Price ${item.priceId} not found`);
       }
+      this.assertOwnsOrg(price.product?.orgId, userId);
 
       const itemTotal = (parseFloat(price.amount) * item.quantity).toString();
       totalAmount = (
@@ -930,11 +954,13 @@ export class PaymentsService {
     // Verify price exists and has billing cycle
     const price = await this.priceRepository.findOne({
       where: { id: dto.priceId, active: true },
+      relations: ['product'],
     });
 
     if (!price) {
       throw new NotFoundException(`Price ${dto.priceId} not found`);
     }
+    this.assertOwnsOrg(price.product?.orgId, userId);
 
     if (!price.billingCycle) {
       throw new BadRequestException(
@@ -950,6 +976,7 @@ export class PaymentsService {
     if (!customer) {
       throw new NotFoundException(`Customer ${dto.customerId} not found`);
     }
+    this.assertOwnsOrg(customer.orgId, userId);
 
     // Calculate billing dates
     const now = new Date();
@@ -1014,6 +1041,11 @@ export class PaymentsService {
       throw new NotFoundException(`Subscription ${subscriptionId} not found`);
     }
 
+    const customer = await this.customerRepository.findOne({
+      where: { id: subscription.customerId },
+    });
+    this.assertOwnsOrg(customer?.orgId, userId);
+
     subscription.status = SubscriptionStatus.CANCELED;
     subscription.canceledAt = new Date();
 
@@ -1038,6 +1070,8 @@ export class PaymentsService {
     if (!payment) {
       throw new NotFoundException(`Payment ${dto.paymentId} not found`);
     }
+
+    await this.assertCanDispute(payment, userId);
 
     // Check if dispute already exists
     const existing = await this.disputeRepository.findOne({
@@ -1074,6 +1108,29 @@ export class PaymentsService {
   }
 
   /**
+   * A payment can be disputed by the merchant, or by the payer: a user who has
+   * the paying address among their wallets, which takes its private key.
+   */
+  private async assertCanDispute(
+    payment: Payment,
+    userId: string,
+  ): Promise<void> {
+    const merchant = await this.merchantRepository.findOne({
+      where: { id: payment.merchantId },
+    });
+    if (merchant && merchant.orgId === userId) return;
+
+    const payerWallet =
+      payment.payerAddress &&
+      (await this.walletRepository.findOne({
+        where: { userId, address: payment.payerAddress.toLowerCase() },
+      }));
+    if (!payerWallet) {
+      throw new ForbiddenException('Not authorized to dispute this payment');
+    }
+  }
+
+  /**
    * Register webhook endpoint
    */
   async registerWebhook(
@@ -1082,6 +1139,8 @@ export class PaymentsService {
     events: string[],
     userId: string,
   ): Promise<WebhookEndpoint> {
+    this.assertOwnsOrg(orgId, userId);
+
     const hmacSecret = randomBytes(32).toString('hex');
 
     const endpoint = this.webhookEndpointRepository.create({
@@ -1108,6 +1167,8 @@ export class PaymentsService {
    * Create a coupon
    */
   async createCoupon(dto: CreateCouponDto, userId: string): Promise<Coupon> {
+    this.assertOwnsOrg(dto.orgId, userId);
+
     // Check if coupon code already exists for this org
     const existing = await this.couponRepository.findOne({
       where: { code: dto.code.toUpperCase(), orgId: dto.orgId },

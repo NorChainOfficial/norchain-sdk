@@ -6,8 +6,13 @@ import { User } from '../auth/entities/user.entity';
 import { Wallet } from './entities/wallet.entity';
 import { RpcService } from '@/common/services/rpc.service';
 import { PolicyService } from '../policy/policy.service';
-import { NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  ConflictException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { ethers } from 'ethers';
+import { encryptPrivateKey } from './private-key-cipher';
 
 describe('WalletService', () => {
   let service: WalletService;
@@ -71,7 +76,9 @@ describe('WalletService', () => {
 
     service = module.get<WalletService>(WalletService);
     userRepository = module.get<Repository<User>>(getRepositoryToken(User));
-    walletRepository = module.get<Repository<Wallet>>(getRepositoryToken(Wallet));
+    walletRepository = module.get<Repository<Wallet>>(
+      getRepositoryToken(Wallet),
+    );
     rpcService = module.get<RpcService>(RpcService);
   });
 
@@ -195,7 +202,9 @@ describe('WalletService', () => {
         },
       ];
       mockUserRepository.findOne.mockResolvedValue(mockUser);
-      mockWalletRepository.find.mockResolvedValue(wallets.map(w => ({ ...w, userId: '1' })));
+      mockWalletRepository.find.mockResolvedValue(
+        wallets.map((w) => ({ ...w, userId: '1' })),
+      );
 
       const result = await service.getUserWallets('1');
 
@@ -390,7 +399,9 @@ describe('WalletService', () => {
         userId,
       };
 
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockResolvedValue(mockWallet);
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockResolvedValue(mockWallet);
       mockRpcService.getBalance.mockResolvedValue(ethers.parseEther('5.0'));
 
       const result = await service.getBalance(userId, address);
@@ -401,9 +412,11 @@ describe('WalletService', () => {
     });
 
     it('should throw ForbiddenException if wallet does not belong to user', async () => {
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockRejectedValue(
-        new ForbiddenException('Wallet not found or access denied'),
-      );
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockRejectedValue(
+          new ForbiddenException('Wallet not found or access denied'),
+        );
 
       await expect(
         service.getBalance('1', '0x0000000000000000000000000000000000000000'),
@@ -421,7 +434,9 @@ describe('WalletService', () => {
         userId,
       };
 
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockResolvedValue(mockWallet);
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockResolvedValue(mockWallet);
 
       const result = await service.getTokens(userId, address);
 
@@ -440,12 +455,56 @@ describe('WalletService', () => {
         userId,
       };
 
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockResolvedValue(mockWallet);
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockResolvedValue(mockWallet);
 
       const result = await service.getTransactions(userId, address);
 
       expect(result).toHaveProperty('address', address);
       expect(result).toHaveProperty('transactions', []);
+    });
+  });
+
+  describe('private key storage', () => {
+    const { privateKey, address } = ethers.Wallet.createRandom();
+    const dto = { to: address, amount: '1.0', password: 'password123' };
+    const send = (encryptedPrivateKey: string, password = dto.password) => {
+      mockPolicyService.checkPolicy.mockResolvedValue({ allowed: true });
+      mockWalletRepository.findOne.mockResolvedValue({
+        address: address.toLowerCase(),
+        encryptedPrivateKey,
+      });
+      return service.sendTransaction('1', address, { ...dto, password });
+    };
+
+    it('saves imported and created keys encrypted, under a lower case address', async () => {
+      mockUserRepository.findOne.mockResolvedValue(mockUser);
+      mockWalletRepository.findOne.mockResolvedValue(null);
+      mockWalletRepository.count.mockResolvedValue(0);
+      mockWalletRepository.create.mockImplementation((wallet) => wallet);
+      mockWalletRepository.save.mockImplementation(async (wallet) => wallet);
+
+      await service.importWallet('1', { privateKey, password: dto.password });
+      await service.createWallet('1', { password: dto.password });
+
+      for (const [wallet] of mockWalletRepository.save.mock.calls) {
+        expect(wallet.encryptedPrivateKey).toMatch(/^v1:/);
+        expect(wallet.address).toBe(wallet.address.toLowerCase());
+      }
+    });
+
+    it('refuses a wrong password', async () => {
+      const stored = await encryptPrivateKey(privateKey, dto.password, address);
+      await expect(send(stored, 'wrong-password')).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+
+    it('refuses keys saved before encryption', async () => {
+      await expect(
+        send(Buffer.from(privateKey).toString('base64')),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
@@ -467,8 +526,12 @@ describe('WalletService', () => {
         gasLimit: '21000',
       };
 
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockResolvedValue(mockWallet);
-      jest.spyOn(service as any, 'decryptPrivateKey').mockResolvedValue('private-key');
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockResolvedValue(mockWallet);
+      jest
+        .spyOn(service as any, 'decryptPrivateKey')
+        .mockResolvedValue('private-key');
       mockRpcService.getProvider.mockReturnValue({
         sendTransaction: jest.fn(),
       });
@@ -487,7 +550,9 @@ describe('WalletService', () => {
         }),
       };
 
-      jest.spyOn(ethers, 'Wallet').mockImplementation(() => mockWalletInstance as any);
+      jest
+        .spyOn(ethers, 'Wallet')
+        .mockImplementation(() => mockWalletInstance as any);
       mockRpcService.getProvider.mockReturnValue(mockProvider);
 
       const result = await service.sendTransaction(userId, address, dto);
@@ -512,7 +577,9 @@ describe('WalletService', () => {
         password: 'password123',
       };
 
-      jest.spyOn(service as any, 'verifyWalletOwnership').mockResolvedValue(mockWallet);
+      jest
+        .spyOn(service as any, 'verifyWalletOwnership')
+        .mockResolvedValue(mockWallet);
       mockPolicyService.checkPolicy.mockRejectedValue(
         new ForbiddenException('Transaction blocked by policy'),
       );
@@ -523,4 +590,3 @@ describe('WalletService', () => {
     });
   });
 });
-

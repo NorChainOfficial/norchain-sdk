@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -13,6 +14,11 @@ import { CreateWalletDto } from './dto/create-wallet.dto';
 import { ImportWalletDto } from './dto/import-wallet.dto';
 import { SendTransactionDto } from './dto/send-transaction.dto';
 import { ethers } from 'ethers';
+import {
+  decryptPrivateKey,
+  encryptPrivateKey,
+  UnsupportedKeyFormatError,
+} from './private-key-cipher';
 
 @Injectable()
 export class WalletService {
@@ -37,9 +43,10 @@ export class WalletService {
     // Generate new wallet
     const wallet = ethers.Wallet.createRandom();
     const address = wallet.address;
-    const encryptedPrivateKey = await this.encryptPrivateKey(
+    const encryptedPrivateKey = await encryptPrivateKey(
       wallet.privateKey,
       dto.password,
+      address,
     );
 
     // Count existing wallets for naming
@@ -49,7 +56,7 @@ export class WalletService {
 
     // Create wallet entity
     const walletEntity = this.walletRepository.create({
-      address,
+      address: address.toLowerCase(), // lookups use lower case
       encryptedPrivateKey,
       name: dto.name || `Wallet ${walletCount + 1}`,
       userId,
@@ -82,9 +89,10 @@ export class WalletService {
     }
 
     const address = wallet.address;
-    const encryptedPrivateKey = await this.encryptPrivateKey(
+    const encryptedPrivateKey = await encryptPrivateKey(
       wallet.privateKey,
       dto.password,
+      address,
     );
 
     // Check if wallet already exists
@@ -201,11 +209,7 @@ export class WalletService {
       requestId: `wallet_send_${Date.now()}`,
     });
 
-    // Decrypt private key (in production, use proper encryption)
-    const privateKey = await this.decryptPrivateKey(
-      wallet.encryptedPrivateKey,
-      dto.password,
-    );
+    const privateKey = await this.decryptPrivateKey(wallet, dto.password);
 
     // Create transaction
     const walletInstance = new ethers.Wallet(privateKey);
@@ -253,21 +257,24 @@ export class WalletService {
     return wallet;
   }
 
-  private async encryptPrivateKey(
-    privateKey: string,
-    password: string,
-  ): Promise<string> {
-    // In production, use proper encryption (e.g., AES-256-GCM)
-    // For now, return base64 encoded (NOT SECURE - for demo only)
-    return Buffer.from(privateKey).toString('base64');
-  }
-
   private async decryptPrivateKey(
-    encryptedPrivateKey: string,
+    wallet: Wallet,
     password: string,
   ): Promise<string> {
-    // In production, use proper decryption
-    // For now, decode from base64 (NOT SECURE - for demo only)
-    return Buffer.from(encryptedPrivateKey, 'base64').toString();
+    try {
+      return await decryptPrivateKey(
+        wallet.encryptedPrivateKey,
+        password,
+        wallet.address,
+      );
+    } catch (error) {
+      if (error instanceof UnsupportedKeyFormatError) {
+        // Saved before keys were encrypted, when any password was accepted.
+        throw new ConflictException(
+          'This wallet was saved in an old, unencrypted format. Delete it and import it again with its private key.',
+        );
+      }
+      throw new ForbiddenException('Wrong wallet password');
+    }
   }
 }

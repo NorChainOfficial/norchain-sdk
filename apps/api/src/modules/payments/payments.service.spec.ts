@@ -1,19 +1,38 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
+import { Wallet } from '../wallet/entities/wallet.entity';
 import { PaymentsService } from './payments.service';
-import { PaymentInvoice, InvoiceStatus, PaymentMethod } from './entities/payment-invoice.entity';
+import {
+  PaymentInvoice,
+  InvoiceStatus,
+  PaymentMethod,
+} from './entities/payment-invoice.entity';
 import { POSSession, POSSessionStatus } from './entities/pos-session.entity';
-import { MerchantSettlement, SettlementStatus, SettlementType } from './entities/merchant-settlement.entity';
-import { Merchant, KYCTier, SettlementPreference } from './entities/merchant.entity';
+import {
+  MerchantSettlement,
+  SettlementStatus,
+  SettlementType,
+} from './entities/merchant-settlement.entity';
+import {
+  Merchant,
+  KYCTier,
+  SettlementPreference,
+} from './entities/merchant.entity';
 import { Product } from './entities/product.entity';
 import { Price, BillingCycle } from './entities/price.entity';
 import { Customer } from './entities/customer.entity';
 import { PaymentMethod as PaymentMethodEntity } from './entities/payment-method.entity';
-import { CheckoutSession, CheckoutSessionStatus } from './entities/checkout-session.entity';
+import {
+  CheckoutSession,
+  CheckoutSessionStatus,
+} from './entities/checkout-session.entity';
 import { Payment, PaymentStatus } from './entities/payment.entity';
 import { Refund, RefundStatus } from './entities/refund.entity';
-import { Subscription, SubscriptionStatus } from './entities/subscription.entity';
+import {
+  Subscription,
+  SubscriptionStatus,
+} from './entities/subscription.entity';
 import { Dispute, DisputeStatus } from './entities/dispute.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { Coupon, CouponType, CouponStatus } from './entities/coupon.entity';
@@ -34,7 +53,12 @@ import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { CreateDisputeDto } from './dto/create-dispute.dto';
 import { CreateCouponDto } from './dto/create-coupon.dto';
 import { ApplyCouponDto } from './dto/apply-coupon.dto';
-import { BadRequestException, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ForbiddenException,
+  ConflictException,
+} from '@nestjs/common';
 
 describe('PaymentsService', () => {
   let service: PaymentsService;
@@ -97,6 +121,10 @@ describe('PaymentsService', () => {
   const mockCustomerRepository = {
     create: jest.fn(),
     save: jest.fn(),
+    findOne: jest.fn(),
+  };
+
+  const mockWalletRepository = {
     findOne: jest.fn(),
   };
 
@@ -234,6 +262,10 @@ describe('PaymentsService', () => {
           useValue: mockCouponRepository,
         },
         {
+          provide: getRepositoryToken(Wallet),
+          useValue: mockWalletRepository,
+        },
+        {
           provide: RpcService,
           useValue: mockRpcService,
         },
@@ -257,20 +289,46 @@ describe('PaymentsService', () => {
     }).compile();
 
     service = module.get<PaymentsService>(PaymentsService);
-    invoiceRepository = module.get<Repository<PaymentInvoice>>(getRepositoryToken(PaymentInvoice));
-    posSessionRepository = module.get<Repository<POSSession>>(getRepositoryToken(POSSession));
-    settlementRepository = module.get<Repository<MerchantSettlement>>(getRepositoryToken(MerchantSettlement));
-    merchantRepository = module.get<Repository<Merchant>>(getRepositoryToken(Merchant));
-    checkoutSessionRepository = module.get<Repository<CheckoutSession>>(getRepositoryToken(CheckoutSession));
-    paymentRepository = module.get<Repository<Payment>>(getRepositoryToken(Payment));
-    refundRepository = module.get<Repository<Refund>>(getRepositoryToken(Refund));
-    productRepository = module.get<Repository<Product>>(getRepositoryToken(Product));
+    invoiceRepository = module.get<Repository<PaymentInvoice>>(
+      getRepositoryToken(PaymentInvoice),
+    );
+    posSessionRepository = module.get<Repository<POSSession>>(
+      getRepositoryToken(POSSession),
+    );
+    settlementRepository = module.get<Repository<MerchantSettlement>>(
+      getRepositoryToken(MerchantSettlement),
+    );
+    merchantRepository = module.get<Repository<Merchant>>(
+      getRepositoryToken(Merchant),
+    );
+    checkoutSessionRepository = module.get<Repository<CheckoutSession>>(
+      getRepositoryToken(CheckoutSession),
+    );
+    paymentRepository = module.get<Repository<Payment>>(
+      getRepositoryToken(Payment),
+    );
+    refundRepository = module.get<Repository<Refund>>(
+      getRepositoryToken(Refund),
+    );
+    productRepository = module.get<Repository<Product>>(
+      getRepositoryToken(Product),
+    );
     priceRepository = module.get<Repository<Price>>(getRepositoryToken(Price));
-    customerRepository = module.get<Repository<Customer>>(getRepositoryToken(Customer));
-    subscriptionRepository = module.get<Repository<Subscription>>(getRepositoryToken(Subscription));
-    disputeRepository = module.get<Repository<Dispute>>(getRepositoryToken(Dispute));
-    webhookEndpointRepository = module.get<Repository<WebhookEndpoint>>(getRepositoryToken(WebhookEndpoint));
-    couponRepository = module.get<Repository<Coupon>>(getRepositoryToken(Coupon));
+    customerRepository = module.get<Repository<Customer>>(
+      getRepositoryToken(Customer),
+    );
+    subscriptionRepository = module.get<Repository<Subscription>>(
+      getRepositoryToken(Subscription),
+    );
+    disputeRepository = module.get<Repository<Dispute>>(
+      getRepositoryToken(Dispute),
+    );
+    webhookEndpointRepository = module.get<Repository<WebhookEndpoint>>(
+      getRepositoryToken(WebhookEndpoint),
+    );
+    couponRepository = module.get<Repository<Coupon>>(
+      getRepositoryToken(Coupon),
+    );
     rpcService = module.get<RpcService>(RpcService);
     policyService = module.get<PolicyService>(PolicyService);
     ledgerService = module.get<LedgerService>(LedgerService);
@@ -282,7 +340,7 @@ describe('PaymentsService', () => {
 
   describe('createInvoice', () => {
     it('should create an invoice successfully', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateInvoiceDto = {
         description: 'Test invoice',
         amount: '1000000000000000000',
@@ -303,7 +361,10 @@ describe('PaymentsService', () => {
 
       mockInvoiceRepository.create.mockReturnValue(mockInvoice);
       mockInvoiceRepository.save.mockResolvedValueOnce(mockInvoice);
-      mockInvoiceRepository.save.mockResolvedValueOnce({ ...mockInvoice, qrCode: 'qr-data' });
+      mockInvoiceRepository.save.mockResolvedValueOnce({
+        ...mockInvoice,
+        qrCode: 'qr-data',
+      });
 
       const result = await service.createInvoice(userId, dto);
 
@@ -318,7 +379,7 @@ describe('PaymentsService', () => {
 
   describe('getInvoice', () => {
     it('should return invoice details', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const invoiceId = 'invoice-123';
       const mockInvoice = {
         id: invoiceId,
@@ -351,13 +412,15 @@ describe('PaymentsService', () => {
     it('should throw NotFoundException if invoice not found', async () => {
       mockInvoiceRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.getInvoice('user-123', 'invalid-id')).rejects.toThrow(NotFoundException);
+      await expect(service.getInvoice('org-123', 'invalid-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('getInvoices', () => {
     it('should return paginated invoices', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const mockInvoices = [
         {
           id: 'invoice-1',
@@ -380,7 +443,7 @@ describe('PaymentsService', () => {
     });
 
     it('should filter by status', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       mockInvoiceRepository.findAndCount.mockResolvedValue([[], 0]);
 
       await service.getInvoices(userId, 50, 0, InvoiceStatus.PAID);
@@ -416,7 +479,10 @@ describe('PaymentsService', () => {
 
       mockPOSSessionRepository.create.mockReturnValue(mockSession);
       mockPOSSessionRepository.save.mockResolvedValueOnce(mockSession);
-      mockPOSSessionRepository.save.mockResolvedValueOnce({ ...mockSession, qrCode: 'qr-data' });
+      mockPOSSessionRepository.save.mockResolvedValueOnce({
+        ...mockSession,
+        qrCode: 'qr-data',
+      });
 
       const result = await service.createPOSSession(userId, dto);
 
@@ -464,7 +530,10 @@ describe('PaymentsService', () => {
       };
 
       mockPOSSessionRepository.findOne.mockResolvedValue(mockSession);
-      mockPOSSessionRepository.save.mockResolvedValue({ ...mockSession, status: POSSessionStatus.EXPIRED });
+      mockPOSSessionRepository.save.mockResolvedValue({
+        ...mockSession,
+        status: POSSessionStatus.EXPIRED,
+      });
 
       const result = await service.getPOSSession(merchantId, sessionId);
 
@@ -474,7 +543,9 @@ describe('PaymentsService', () => {
     it('should throw NotFoundException if session not found', async () => {
       mockPOSSessionRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.getPOSSession('merchant-123', 'invalid-id')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getPOSSession('merchant-123', 'invalid-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -497,7 +568,10 @@ describe('PaymentsService', () => {
         },
       ];
 
-      mockSettlementRepository.findAndCount.mockResolvedValue([mockSettlements, 1]);
+      mockSettlementRepository.findAndCount.mockResolvedValue([
+        mockSettlements,
+        1,
+      ]);
 
       const result = await service.getSettlements(merchantId, 50, 0);
 
@@ -538,14 +612,16 @@ describe('PaymentsService', () => {
     it('should throw NotFoundException if settlement not found', async () => {
       mockSettlementRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.getSettlement('merchant-123', 'invalid-id')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getSettlement('merchant-123', 'invalid-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('onboardMerchant', () => {
     it('should onboard a new merchant', async () => {
       const orgId = 'org-123';
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: OnboardMerchantDto = {
         kycTier: KYCTier.TIER_1,
         settlementPreference: SettlementPreference.CRYPTO_ONLY,
@@ -575,20 +651,24 @@ describe('PaymentsService', () => {
 
     it('should throw BadRequestException if merchant already exists', async () => {
       const orgId = 'org-123';
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: OnboardMerchantDto = {
         kycTier: KYCTier.TIER_1,
       };
 
-      mockMerchantRepository.findOne.mockResolvedValue({ id: 'existing-merchant' });
+      mockMerchantRepository.findOne.mockResolvedValue({
+        id: 'existing-merchant',
+      });
 
-      await expect(service.onboardMerchant(orgId, userId, dto)).rejects.toThrow(BadRequestException);
+      await expect(service.onboardMerchant(orgId, userId, dto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('createCheckoutSession', () => {
     it('should create a checkout session', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCheckoutSessionDto = {
         merchantId: 'org-123',
         amount: '1000000000000000000',
@@ -626,7 +706,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if merchant not found', async () => {
-      const userId = 'user-123';
+      const userId = 'invalid-org';
       const dto: CreateCheckoutSessionDto = {
         merchantId: 'invalid-org',
         amount: '1000000000000000000',
@@ -637,7 +717,9 @@ describe('PaymentsService', () => {
 
       mockMerchantRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createCheckoutSession(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createCheckoutSession(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -669,7 +751,10 @@ describe('PaymentsService', () => {
       };
 
       mockCheckoutSessionRepository.findOne.mockResolvedValue(mockSession);
-      mockCheckoutSessionRepository.save.mockResolvedValue({ ...mockSession, status: CheckoutSessionStatus.EXPIRED });
+      mockCheckoutSessionRepository.save.mockResolvedValue({
+        ...mockSession,
+        status: CheckoutSessionStatus.EXPIRED,
+      });
 
       const result = await service.getCheckoutSession(sessionId);
 
@@ -679,7 +764,9 @@ describe('PaymentsService', () => {
     it('should throw NotFoundException if session not found', async () => {
       mockCheckoutSessionRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.getCheckoutSession('invalid-id')).rejects.toThrow(NotFoundException);
+      await expect(service.getCheckoutSession('invalid-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -717,10 +804,21 @@ describe('PaymentsService', () => {
       mockCheckoutSessionRepository.findOne.mockResolvedValue(mockSession);
       mockPaymentRepository.create.mockReturnValue(mockPayment);
       mockPaymentRepository.save.mockResolvedValue(mockPayment);
-      mockCheckoutSessionRepository.save.mockResolvedValue({ ...mockSession, status: CheckoutSessionStatus.PAID });
-      mockMerchantRepository.findOne.mockResolvedValue({ id: 'merchant-123', orgId: 'org-123' });
+      mockCheckoutSessionRepository.save.mockResolvedValue({
+        ...mockSession,
+        status: CheckoutSessionStatus.PAID,
+      });
+      mockMerchantRepository.findOne.mockResolvedValue({
+        id: 'merchant-123',
+        orgId: 'org-123',
+      });
 
-      const result = await service.processPayment(sessionId, txHash, payerAddress, blockNo);
+      const result = await service.processPayment(
+        sessionId,
+        txHash,
+        payerAddress,
+        blockNo,
+      );
 
       expect(result).toHaveProperty('paymentId');
       expect(result).toHaveProperty('txHash', txHash);
@@ -738,14 +836,18 @@ describe('PaymentsService', () => {
       mockCheckoutSessionRepository.findOne.mockResolvedValue(mockSession);
 
       await expect(
-        service.processPayment(sessionId, '0xabc', '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0'),
+        service.processPayment(
+          sessionId,
+          '0xabc',
+          '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0',
+        ),
       ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('createRefund', () => {
     it('should create a refund successfully', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateRefundDto = {
         paymentId: 'pay_123',
         amount: '500000000000000000',
@@ -798,7 +900,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if payment not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateRefundDto = {
         paymentId: 'invalid-payment',
         amount: '1000000000000000000',
@@ -807,11 +909,13 @@ describe('PaymentsService', () => {
 
       mockPaymentRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createRefund(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createRefund(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw ForbiddenException if user does not own payment', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateRefundDto = {
         paymentId: 'pay_123',
         amount: '1000000000000000000',
@@ -825,9 +929,14 @@ describe('PaymentsService', () => {
       };
 
       mockPaymentRepository.findOne.mockResolvedValue(mockPayment);
-      mockMerchantRepository.findOne.mockResolvedValue({ id: 'merchant-123', orgId: 'different-org' });
+      mockMerchantRepository.findOne.mockResolvedValue({
+        id: 'merchant-123',
+        orgId: 'different-org',
+      });
 
-      await expect(service.createRefund(dto, userId)).rejects.toThrow(ForbiddenException);
+      await expect(service.createRefund(dto, userId)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw BadRequestException if refund amount exceeds payment', async () => {
@@ -854,11 +963,13 @@ describe('PaymentsService', () => {
       mockPaymentRepository.findOne.mockResolvedValue(mockPayment);
       mockMerchantRepository.findOne.mockResolvedValue(mockMerchant);
 
-      await expect(service.createRefund(dto, userId)).rejects.toThrow(BadRequestException);
+      await expect(service.createRefund(dto, userId)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw ForbiddenException if policy blocks refund', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateRefundDto = {
         paymentId: 'pay_123',
         amount: '500000000000000000',
@@ -883,13 +994,15 @@ describe('PaymentsService', () => {
       mockMerchantRepository.findOne.mockResolvedValue(mockMerchant);
       mockPolicyService.checkPolicy.mockResolvedValue({ allowed: false });
 
-      await expect(service.createRefund(dto, userId)).rejects.toThrow(ForbiddenException);
+      await expect(service.createRefund(dto, userId)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 
   describe('createProduct', () => {
     it('should create a product', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateProductDto = {
         orgId: 'org-123',
         name: 'Test Product',
@@ -916,7 +1029,7 @@ describe('PaymentsService', () => {
 
   describe('createPrice', () => {
     it('should create a price for a product', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreatePriceDto = {
         productId: 'product-123',
         amount: '1000000000000000000',
@@ -926,6 +1039,7 @@ describe('PaymentsService', () => {
 
       const mockProduct = {
         id: 'product-123',
+        orgId: 'org-123',
         name: 'Test Product',
       };
 
@@ -947,7 +1061,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if product not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreatePriceDto = {
         productId: 'invalid-product',
         amount: '1000000000000000000',
@@ -956,7 +1070,9 @@ describe('PaymentsService', () => {
 
       mockProductRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createPrice(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createPrice(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -990,7 +1106,7 @@ describe('PaymentsService', () => {
 
   describe('createCustomer', () => {
     it('should create a customer with address', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCustomerDto = {
         orgId: 'org-123',
         address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0',
@@ -1014,7 +1130,7 @@ describe('PaymentsService', () => {
     });
 
     it('should create a customer with email', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCustomerDto = {
         orgId: 'org-123',
         email: 'customer@example.com',
@@ -1038,19 +1154,21 @@ describe('PaymentsService', () => {
     });
 
     it('should throw BadRequestException if neither address nor email provided', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCustomerDto = {
         orgId: 'org-123',
         displayName: 'John Doe',
       };
 
-      await expect(service.createCustomer(dto, userId)).rejects.toThrow(BadRequestException);
+      await expect(service.createCustomer(dto, userId)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('createCheckoutSessionWithLineItems', () => {
     it('should create checkout session with line items', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCheckoutSessionWithLineItemsDto = {
         orgId: 'org-123',
         lineItems: [
@@ -1069,8 +1187,18 @@ describe('PaymentsService', () => {
       };
 
       const mockPrices = [
-        { id: 'price-1', amount: '1000000000000000000', active: true },
-        { id: 'price-2', amount: '500000000000000000', active: true },
+        {
+          id: 'price-1',
+          amount: '1000000000000000000',
+          active: true,
+          product: { orgId: 'org-123' },
+        },
+        {
+          id: 'price-2',
+          amount: '500000000000000000',
+          active: true,
+          product: { orgId: 'org-123' },
+        },
       ];
 
       const mockSession = {
@@ -1091,7 +1219,10 @@ describe('PaymentsService', () => {
       mockCheckoutSessionRepository.create.mockReturnValue(mockSession);
       mockCheckoutSessionRepository.save.mockResolvedValue(mockSession);
 
-      const result = await service.createCheckoutSessionWithLineItems(dto, userId);
+      const result = await service.createCheckoutSessionWithLineItems(
+        dto,
+        userId,
+      );
 
       expect(result).toHaveProperty('sessionId');
       expect(result).toHaveProperty('payUrl');
@@ -1099,7 +1230,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if price not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCheckoutSessionWithLineItemsDto = {
         orgId: 'org-123',
         lineItems: [{ priceId: 'invalid-price', quantity: 1 }],
@@ -1117,19 +1248,22 @@ describe('PaymentsService', () => {
       mockMerchantRepository.findOne.mockResolvedValue(mockMerchant);
       mockPriceRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createCheckoutSessionWithLineItems(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.createCheckoutSessionWithLineItems(dto, userId),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('createSubscription', () => {
     it('should create a subscription', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         priceId: 'price-123',
         customerId: 'customer-123',
       };
 
       const mockPrice = {
+        product: { orgId: 'org-123' },
         id: 'price-123',
         amount: '1000000000000000000',
         billingCycle: BillingCycle.MONTHLY,
@@ -1161,11 +1295,14 @@ describe('PaymentsService', () => {
 
       expect(result).toHaveProperty('id');
       expect(result).toHaveProperty('priceId', dto.priceId);
-      expect(mockEventEmitter.emit).toHaveBeenCalledWith('subscription.created', expect.any(Object));
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        'subscription.created',
+        expect.any(Object),
+      );
     });
 
     it('should throw NotFoundException if price not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         priceId: 'invalid-price',
         customerId: 'customer-123',
@@ -1173,17 +1310,20 @@ describe('PaymentsService', () => {
 
       mockPriceRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createSubscription(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createSubscription(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw BadRequestException if price has no billing cycle', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         priceId: 'price-123',
         customerId: 'customer-123',
       };
 
       const mockPrice = {
+        product: { orgId: 'org-123' },
         id: 'price-123',
         billingCycle: null,
         active: true,
@@ -1191,17 +1331,20 @@ describe('PaymentsService', () => {
 
       mockPriceRepository.findOne.mockResolvedValue(mockPrice);
 
-      await expect(service.createSubscription(dto, userId)).rejects.toThrow(BadRequestException);
+      await expect(service.createSubscription(dto, userId)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw NotFoundException if customer not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         priceId: 'price-123',
         customerId: 'invalid-customer',
       };
 
       const mockPrice = {
+        product: { orgId: 'org-123' },
         id: 'price-123',
         billingCycle: BillingCycle.MONTHLY,
         active: true,
@@ -1210,21 +1353,25 @@ describe('PaymentsService', () => {
       mockPriceRepository.findOne.mockResolvedValue(mockPrice);
       mockCustomerRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createSubscription(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createSubscription(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('cancelSubscription', () => {
     it('should cancel a subscription', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const subscriptionId = 'subscription-123';
 
       const mockSubscription = {
         id: subscriptionId,
+        customerId: 'customer-123',
         status: SubscriptionStatus.ACTIVE,
         canceledAt: null,
       };
 
+      mockCustomerRepository.findOne.mockResolvedValue({ orgId: 'org-123' });
       mockSubscriptionRepository.findOne.mockResolvedValue(mockSubscription);
       mockSubscriptionRepository.save.mockResolvedValue({
         ...mockSubscription,
@@ -1236,19 +1383,24 @@ describe('PaymentsService', () => {
 
       expect(result.status).toBe(SubscriptionStatus.CANCELED);
       expect(result).toHaveProperty('canceledAt');
-      expect(mockEventEmitter.emit).toHaveBeenCalledWith('subscription.canceled', expect.any(Object));
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        'subscription.canceled',
+        expect.any(Object),
+      );
     });
 
     it('should throw NotFoundException if subscription not found', async () => {
       mockSubscriptionRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.cancelSubscription('invalid-id', 'user-123')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.cancelSubscription('invalid-id', 'org-123'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('createDispute', () => {
     it('should create a dispute', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateDisputeDto = {
         paymentId: 'pay_123',
         reason: 'Item not received',
@@ -1272,6 +1424,7 @@ describe('PaymentsService', () => {
       };
 
       mockPaymentRepository.findOne.mockResolvedValue(mockPayment);
+      mockMerchantRepository.findOne.mockResolvedValue({ orgId: 'org-123' });
       mockDisputeRepository.findOne.mockResolvedValue(null);
       mockDisputeRepository.create.mockReturnValue(mockDispute);
       mockDisputeRepository.save.mockResolvedValue(mockDispute);
@@ -1286,7 +1439,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if payment not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateDisputeDto = {
         paymentId: 'invalid-payment',
         reason: 'Test',
@@ -1294,11 +1447,13 @@ describe('PaymentsService', () => {
 
       mockPaymentRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.createDispute(dto, userId)).rejects.toThrow(NotFoundException);
+      await expect(service.createDispute(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw BadRequestException if dispute already exists', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateDisputeDto = {
         paymentId: 'pay_123',
         reason: 'Test',
@@ -1310,16 +1465,21 @@ describe('PaymentsService', () => {
       };
 
       mockPaymentRepository.findOne.mockResolvedValue(mockPayment);
-      mockDisputeRepository.findOne.mockResolvedValue({ id: 'existing-dispute' });
+      mockMerchantRepository.findOne.mockResolvedValue({ orgId: 'org-123' });
+      mockDisputeRepository.findOne.mockResolvedValue({
+        id: 'existing-dispute',
+      });
 
-      await expect(service.createDispute(dto, userId)).rejects.toThrow(BadRequestException);
+      await expect(service.createDispute(dto, userId)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('registerWebhook', () => {
     it('should register a webhook endpoint', async () => {
       const orgId = 'org-123';
-      const userId = 'user-123';
+      const userId = 'org-123';
       const url = 'https://example.com/webhook';
       const events = ['payment.succeeded', 'refund.succeeded'];
 
@@ -1346,7 +1506,7 @@ describe('PaymentsService', () => {
 
     it('should generate unique HMAC secret for each webhook', async () => {
       const orgId = 'org-123';
-      const userId = 'user-123';
+      const userId = 'org-123';
       const url = 'https://example.com/webhook';
       const events = ['payment.succeeded'];
 
@@ -1419,7 +1579,9 @@ describe('PaymentsService', () => {
         status: CheckoutSessionStatus.PAID,
       });
       mockMerchantRepository.findOne.mockResolvedValue(mockMerchant);
-      jest.spyOn(service as any, 'postPaymentToLedger').mockResolvedValue(undefined);
+      jest
+        .spyOn(service as any, 'postPaymentToLedger')
+        .mockResolvedValue(undefined);
       jest.spyOn(service as any, 'sendWebhook').mockResolvedValue(undefined);
 
       const result = await service.processPayment(
@@ -1489,14 +1651,16 @@ describe('PaymentsService', () => {
   describe('cancelSubscription', () => {
     it('should emit subscription.canceled event', async () => {
       const subscriptionId = 'subscription-123';
-      const userId = 'user-123';
+      const userId = 'org-123';
 
       const mockSubscription = {
         id: subscriptionId,
+        customerId: 'customer-123',
         status: SubscriptionStatus.ACTIVE,
         canceledAt: null,
       };
 
+      mockCustomerRepository.findOne.mockResolvedValue({ orgId: 'org-123' });
       mockSubscriptionRepository.findOne.mockResolvedValue(mockSubscription);
       mockSubscriptionRepository.save.mockResolvedValue({
         ...mockSubscription,
@@ -1518,7 +1682,7 @@ describe('PaymentsService', () => {
       mockSubscriptionRepository.findOne.mockResolvedValue(null);
 
       await expect(
-        service.cancelSubscription('non-existent', 'user-123'),
+        service.cancelSubscription('non-existent', 'org-123'),
       ).rejects.toThrow(NotFoundException);
     });
   });
@@ -1560,7 +1724,7 @@ describe('PaymentsService', () => {
 
   describe('createCheckoutSessionWithLineItems', () => {
     it('should calculate total from multiple line items', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCheckoutSessionWithLineItemsDto = {
         orgId: 'org-123',
         assetSet: ['NOR'],
@@ -1578,8 +1742,18 @@ describe('PaymentsService', () => {
         active: true,
       };
 
-      const mockPrice1 = { id: 'price-1', amount: '100.00', active: true };
-      const mockPrice2 = { id: 'price-2', amount: '50.00', active: true };
+      const mockPrice1 = {
+        id: 'price-1',
+        amount: '100.00',
+        active: true,
+        product: { orgId: 'org-123' },
+      };
+      const mockPrice2 = {
+        id: 'price-2',
+        amount: '50.00',
+        active: true,
+        product: { orgId: 'org-123' },
+      };
 
       mockMerchantRepository.findOne.mockResolvedValue(mockMerchant as any);
       mockPriceRepository.findOne
@@ -1594,14 +1768,17 @@ describe('PaymentsService', () => {
         amount: '250.00',
       } as any);
 
-      const result = await service.createCheckoutSessionWithLineItems(dto, userId);
+      const result = await service.createCheckoutSessionWithLineItems(
+        dto,
+        userId,
+      );
 
       expect(result).toHaveProperty('payUrl');
       expect(result.amount).toBe('250.00'); // (100 * 2) + (50 * 1)
     });
 
     it('should throw NotFoundException if price not found in line items', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCheckoutSessionWithLineItemsDto = {
         orgId: 'org-123',
         assetSet: ['NOR'],
@@ -1627,7 +1804,7 @@ describe('PaymentsService', () => {
 
   describe('Edge Cases', () => {
     it('should handle getInvoices with empty result', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       mockInvoiceRepository.findAndCount.mockResolvedValue([[], 0]);
 
       const result = await service.getInvoices(userId, 50, 0);
@@ -1647,7 +1824,7 @@ describe('PaymentsService', () => {
     });
 
     it('should handle createProduct with active false', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateProductDto = {
         orgId: 'org-123',
         name: 'Test Product',
@@ -1702,13 +1879,14 @@ describe('PaymentsService', () => {
 
   describe('createSubscription', () => {
     it('should create subscription successfully', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         customerId: 'customer-123',
         priceId: 'price-123',
       };
 
       const mockPrice = {
+        product: { orgId: 'org-123' },
         id: 'price-123',
         amount: '10.00',
         currency: 'NOR',
@@ -1741,7 +1919,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if price not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         customerId: 'customer-123',
         priceId: 'invalid-price',
@@ -1749,19 +1927,20 @@ describe('PaymentsService', () => {
 
       mockPriceRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.createSubscription(dto, userId),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.createSubscription(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw BadRequestException if price has no billing cycle', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateSubscriptionDto = {
         customerId: 'customer-123',
         priceId: 'price-123',
       };
 
       const mockPrice = {
+        product: { orgId: 'org-123' },
         id: 'price-123',
         amount: '10.00',
         billingCycle: null,
@@ -1770,15 +1949,15 @@ describe('PaymentsService', () => {
 
       mockPriceRepository.findOne.mockResolvedValue(mockPrice);
 
-      await expect(
-        service.createSubscription(dto, userId),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.createSubscription(dto, userId)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('createDispute', () => {
     it('should create dispute successfully', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateDisputeDto = {
         paymentId: 'payment-123',
         reason: 'fraud',
@@ -1800,6 +1979,7 @@ describe('PaymentsService', () => {
       };
 
       mockPaymentRepository.findOne.mockResolvedValue(mockPayment);
+      mockMerchantRepository.findOne.mockResolvedValue({ orgId: 'org-123' });
       mockDisputeRepository.findOne.mockResolvedValue(null); // No existing dispute
       mockDisputeRepository.create.mockReturnValue(mockDispute);
       mockDisputeRepository.save.mockResolvedValue(mockDispute);
@@ -1811,7 +1991,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw NotFoundException if payment not found', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateDisputeDto = {
         paymentId: 'invalid-payment',
         reason: 'fraud',
@@ -1819,15 +1999,15 @@ describe('PaymentsService', () => {
 
       mockPaymentRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.createDispute(dto, userId),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.createDispute(dto, userId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('registerWebhook', () => {
     it('should register webhook endpoint', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const orgId = 'org-123';
       const url = 'https://example.com/webhook';
       const events = ['payment.completed'];
@@ -1854,7 +2034,7 @@ describe('PaymentsService', () => {
 
   describe('createCoupon', () => {
     it('should create coupon successfully', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCouponDto = {
         orgId: 'org-123',
         code: 'SUMMER2024',
@@ -1885,7 +2065,7 @@ describe('PaymentsService', () => {
     });
 
     it('should throw ConflictException if coupon code already exists', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCouponDto = {
         orgId: 'org-123',
         code: 'EXISTING',
@@ -1895,13 +2075,13 @@ describe('PaymentsService', () => {
 
       mockCouponRepository.findOne.mockResolvedValue({ id: 'existing-coupon' });
 
-      await expect(
-        service.createCoupon(dto, userId),
-      ).rejects.toThrow(ConflictException);
+      await expect(service.createCoupon(dto, userId)).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should uppercase coupon code', async () => {
-      const userId = 'user-123';
+      const userId = 'org-123';
       const dto: CreateCouponDto = {
         orgId: 'org-123',
         code: 'summer2024',
@@ -2002,9 +2182,9 @@ describe('PaymentsService', () => {
 
       mockCouponRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.getCouponByCode(code, orgId),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.getCouponByCode(code, orgId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -2181,9 +2361,9 @@ describe('PaymentsService', () => {
 
       mockCouponRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.applyCoupon(dto, orgId),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.applyCoupon(dto, orgId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -2236,9 +2416,9 @@ describe('PaymentsService', () => {
 
       mockCouponRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.redeemCoupon(couponId),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.redeemCoupon(couponId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -2279,6 +2459,142 @@ describe('PaymentsService', () => {
       await expect(
         service.updateCouponStatus(couponId, CouponStatus.INACTIVE, orgId),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('Ownership', () => {
+    const stranger = 'someone-else';
+    const owned = { orgId: 'org-123' };
+    const denied = (call: Promise<unknown>) =>
+      expect(call).rejects.toThrow(ForbiddenException);
+
+    beforeEach(() => {
+      jest.resetAllMocks();
+      mockMerchantRepository.findOne.mockResolvedValue({ id: 'm-1', ...owned });
+      mockProductRepository.findOne.mockResolvedValue({ id: 'p-1', ...owned });
+      mockPriceRepository.findOne.mockResolvedValue({
+        id: 'price-1',
+        amount: '1',
+        billingCycle: BillingCycle.MONTHLY,
+        product: owned,
+      });
+      mockCustomerRepository.findOne.mockResolvedValue({ id: 'c-1', ...owned });
+      mockSubscriptionRepository.findOne.mockResolvedValue({
+        id: 's-1',
+        customerId: 'c-1',
+        status: SubscriptionStatus.ACTIVE,
+      });
+      mockPaymentRepository.findOne.mockResolvedValue({
+        id: 'pay-1',
+        merchantId: 'm-1',
+        payerAddress: '0xABCdef',
+      });
+    });
+
+    it.each([
+      [
+        'createProduct',
+        () => service.createProduct({ ...owned, name: 'x' } as any, stranger),
+      ],
+      [
+        'createPrice',
+        () => service.createPrice({ productId: 'p-1' } as any, stranger),
+      ],
+      [
+        'createCustomer',
+        () =>
+          service.createCustomer(
+            { ...owned, email: 'a@b.no' } as any,
+            stranger,
+          ),
+      ],
+      [
+        'createCheckoutSession',
+        () =>
+          service.createCheckoutSession(
+            { merchantId: 'org-123' } as any,
+            stranger,
+          ),
+      ],
+      [
+        'createCheckoutSessionWithLineItems',
+        () =>
+          service.createCheckoutSessionWithLineItems(
+            { ...owned, lineItems: [] } as any,
+            stranger,
+          ),
+      ],
+      [
+        'createSubscription',
+        () =>
+          service.createSubscription(
+            { priceId: 'price-1', customerId: 'c-1' } as any,
+            stranger,
+          ),
+      ],
+      ['cancelSubscription', () => service.cancelSubscription('s-1', stranger)],
+      [
+        'createDispute',
+        () => service.createDispute({ paymentId: 'pay_1' } as any, stranger),
+      ],
+      [
+        'registerWebhook',
+        () =>
+          service.registerWebhook('org-123', 'https://x.test', [], stranger),
+      ],
+      [
+        'createCoupon',
+        () => service.createCoupon({ ...owned, code: 'X' } as any, stranger),
+      ],
+    ])('%s is refused for another user', async (_name, call) => {
+      await denied(call() as Promise<unknown>);
+      for (const repository of [
+        mockProductRepository,
+        mockPriceRepository,
+        mockCustomerRepository,
+        mockCheckoutSessionRepository,
+        mockSubscriptionRepository,
+        mockDisputeRepository,
+        mockWebhookEndpointRepository,
+        mockCouponRepository,
+      ]) {
+        expect(repository.save).not.toHaveBeenCalled();
+      }
+    });
+
+    it("refuses another merchant's price in a checkout", async () => {
+      mockPriceRepository.findOne.mockResolvedValue({
+        amount: '1',
+        product: { orgId: 'other-org' },
+      });
+      await denied(
+        service.createCheckoutSessionWithLineItems(
+          { ...owned, lineItems: [{ priceId: 'price-2', quantity: 1 }] } as any,
+          'org-123',
+        ),
+      );
+    });
+
+    it("refuses another merchant's customer in a subscription", async () => {
+      mockCustomerRepository.findOne.mockResolvedValue({ orgId: 'other-org' });
+      await denied(
+        service.createSubscription(
+          { priceId: 'price-1', customerId: 'c-2' } as any,
+          'org-123',
+        ),
+      );
+    });
+
+    it('lets the payer open a dispute', async () => {
+      mockWalletRepository.findOne.mockResolvedValue({ id: 'w-1' });
+      mockDisputeRepository.save.mockResolvedValue({ id: 'd-1' });
+
+      await expect(
+        service.createDispute({ paymentId: 'pay_1' } as any, 'payer'),
+      ).resolves.toEqual({ id: 'd-1' });
+      expect(mockWalletRepository.findOne).toHaveBeenCalledWith({
+        where: { userId: 'payer', address: '0xabcdef' },
+      });
     });
   });
 });

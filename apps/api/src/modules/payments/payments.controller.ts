@@ -11,6 +11,7 @@ import {
   ParseIntPipe,
   DefaultValuePipe,
   ParseUUIDPipe,
+  ForbiddenException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -47,6 +48,15 @@ import { ApiHeader } from '@nestjs/swagger';
 @ApiBearerAuth('JWT-auth')
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
+
+  /** The caller's organization. Asking for someone else's is refused. */
+  private ownOrgId(req: any, orgId?: string): string {
+    const own = req.user.orgId || req.user.id;
+    if (orgId && orgId !== own) {
+      throw new ForbiddenException('Not authorized for this organization');
+    }
+    return own;
+  }
 
   @Post('invoices')
   @Idempotent()
@@ -135,7 +145,7 @@ export class PaymentsController {
   ) {
     // Verify merchant ownership
     if (req.user.id !== merchantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     return this.paymentsService.getSettlements(merchantId, limit, offset);
   }
@@ -154,7 +164,7 @@ export class PaymentsController {
     @Param('settlementId') settlementId: string,
   ) {
     if (req.user.id !== merchantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     return this.paymentsService.getSettlement(merchantId, settlementId);
   }
@@ -414,7 +424,7 @@ export class PaymentsController {
     @Query('orgId') orgId?: string,
     @Query('status') status?: CouponStatus,
   ) {
-    const targetOrgId = orgId || req.user.orgId || req.user.id;
+    const targetOrgId = this.ownOrgId(req, orgId);
     return this.paymentsService.getCoupons(targetOrgId, status);
   }
 
@@ -461,7 +471,7 @@ export class PaymentsController {
     @Body('status') status: CouponStatus,
     @Query('orgId') orgId?: string,
   ) {
-    const targetOrgId = orgId || req.user.orgId || req.user.id;
+    const targetOrgId = this.ownOrgId(req, orgId);
     return this.paymentsService.updateCouponStatus(
       couponId,
       status,

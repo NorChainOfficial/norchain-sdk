@@ -17,6 +17,7 @@ import { Subscription } from './entities/subscription.entity';
 import { Dispute } from './entities/dispute.entity';
 import { WebhookEndpoint } from './entities/webhook-endpoint.entity';
 import { Coupon } from './entities/coupon.entity';
+import { Wallet } from '../wallet/entities/wallet.entity';
 import { CommonModule } from '@/common/common.module';
 import { PolicyModule } from '../policy/policy.module';
 import { LedgerModule } from '../ledger/ledger.module';
@@ -40,6 +41,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
       Dispute,
       WebhookEndpoint,
       Coupon,
+      Wallet,
     ]),
     CommonModule,
     PolicyModule,
