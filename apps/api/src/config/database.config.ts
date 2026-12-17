@@ -1,3 +1,4 @@
+import { join } from 'path';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { Block } from '../modules/block/entities/block.entity';
@@ -56,6 +57,7 @@ import { Conversation } from '../modules/messaging/entities/conversation.entity'
 import { Message } from '../modules/messaging/entities/message.entity';
 import { DeviceKey } from '../modules/messaging/entities/device-key.entity';
 import { MessageReaction } from '../modules/messaging/entities/reaction.entity';
+import { NewsletterSubscriber } from '../modules/newsletter/entities/newsletter-subscriber.entity';
 
 /**
  * Database Configuration
@@ -127,6 +129,7 @@ export const databaseConfig = (
     Message,
     DeviceKey,
     MessageReaction,
+    NewsletterSubscriber,
   ];
 
   // Check if Supabase is configured
@@ -136,15 +139,16 @@ export const databaseConfig = (
   const nodeEnv = configService.get('NODE_ENV', 'development');
   const isTest = nodeEnv === 'test';
 
+  // Relative to this file, so it finds .js in dist and .ts under ts-node.
+  const entityFiles = [join(__dirname, '..', '**', '*.entity{.ts,.js}')];
+
   // Use Supabase if configured
   if (useSupabase && supabaseDbUrl) {
     return {
       type: 'postgres',
       url: supabaseDbUrl,
       // Use path-based entity loading to avoid circular dependency issues
-      entities: nodeEnv === 'production' 
-        ? ['dist/**/*.entity.js']
-        : ['src/**/*.entity.ts'],
+      entities: entityFiles,
       autoLoadEntities: false,
       synchronize: !isTest && nodeEnv === 'development',
       logging: !isTest && nodeEnv === 'development',
@@ -167,14 +171,13 @@ export const databaseConfig = (
     password: configService.get('DB_PASSWORD', 'postgres'),
     database: configService.get('DB_NAME', 'norchain_explorer'),
     // Use path-based entity loading to avoid circular dependency issues
-    entities: nodeEnv === 'production' 
-      ? ['dist/**/*.entity.js']
-      : ['src/**/*.entity.ts'],
+    entities: entityFiles,
     autoLoadEntities: false,
     synchronize: !isTest && nodeEnv === 'development',
     logging: !isTest && nodeEnv === 'development',
     ssl: configService.get('DB_SSL') ? { rejectUnauthorized: false } : false,
-    migrations: isTest ? [] : ['dist/migrations/*.js'],
+    // Only numbered migrations: the folder also holds data-source.js and runner.js.
+    migrations: isTest ? [] : ['dist/migrations/[0-9]*.js'],
     migrationsRun: false,
     cache: false,
     dropSchema: false,

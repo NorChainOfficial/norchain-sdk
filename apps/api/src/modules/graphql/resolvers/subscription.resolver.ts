@@ -4,6 +4,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnModuleInit, Logger } from '@nestjs/common';
 import { Block } from '../types/block.type';
 import { Transaction } from '../types/transaction.type';
+import { PolicyCheckEvent } from '../types/policy-check.type';
 
 @Resolver()
 export class SubscriptionResolver implements OnModuleInit {
@@ -74,7 +75,7 @@ export class SubscriptionResolver implements OnModuleInit {
     );
   }
 
-  @Subscription(() => Object, {
+  @Subscription(() => PolicyCheckEvent, {
     name: 'policyCheck',
     description: 'Subscribe to policy check events for authenticated user',
     resolve: (payload: any) => payload.policyCheck,

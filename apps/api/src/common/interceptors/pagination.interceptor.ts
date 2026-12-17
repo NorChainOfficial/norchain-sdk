@@ -34,11 +34,19 @@ export class PaginationInterceptor implements NestInterceptor {
             response.setHeader('X-Next-Cursor', paginated.nextCursor);
           }
 
-          // Set pagination headers
-          response.setHeader('X-Total-Count', paginated.total.toString());
-          response.setHeader('X-Limit', paginated.limit.toString());
-          response.setHeader('X-Offset', paginated.offset.toString());
-          response.setHeader('X-Has-More', paginated.hasMore.toString());
+          // Set pagination headers. Explorer endpoints report paging in `meta`
+          // instead, so any of these fields may be missing.
+          const headers = {
+            'X-Total-Count': paginated.total,
+            'X-Limit': paginated.limit,
+            'X-Offset': paginated.offset,
+            'X-Has-More': paginated.hasMore,
+          };
+          for (const [name, value] of Object.entries(headers)) {
+            if (value !== undefined && value !== null) {
+              response.setHeader(name, value.toString());
+            }
+          }
 
           return paginated;
         }

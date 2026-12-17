@@ -67,10 +67,10 @@ export class AssetProfile {
   @Column({ nullable: true })
   symbol: string;
 
-  @Column({ type: 'text', nullable: true, length: 160 })
+  @Column({ type: 'varchar', nullable: true, length: 160 })
   shortDescription: string;
 
-  @Column({ type: 'text', nullable: true, length: 4096 })
+  @Column({ type: 'varchar', nullable: true, length: 4096 })
   description: string;
 
   @Column({ nullable: true })

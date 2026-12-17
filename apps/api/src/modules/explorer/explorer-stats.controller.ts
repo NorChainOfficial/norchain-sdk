@@ -54,7 +54,8 @@ export class ExplorerStatsController {
       }
 
       // Extract gas price from gas oracle
-      const gasOracle = gasOracleResult?.result || {};
+      const gasOracle: { SafeGasPrice?: string; ProposeGasPrice?: string } =
+        gasOracleResult?.result || {};
       const gasPrice = gasOracle.SafeGasPrice || gasOracle.ProposeGasPrice || '1000000000';
 
       // Return format expected by Explorer
