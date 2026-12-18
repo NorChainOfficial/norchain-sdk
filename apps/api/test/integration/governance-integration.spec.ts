@@ -10,6 +10,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { GovernanceService } from '../../src/modules/governance/governance.service';
 import { RpcService } from '../../src/common/services/rpc.service';
 
@@ -24,6 +25,7 @@ describe('Governance Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     governanceService = moduleFixture.get<GovernanceService>(GovernanceService);

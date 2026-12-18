@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { PaymentInvoice } from '../../src/modules/payments/entities/payment-invoice.entity';
 import { POSSession } from '../../src/modules/payments/entities/pos-session.entity';
@@ -18,6 +19,7 @@ describe('Payments API Integration', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     // Create test user and get auth token

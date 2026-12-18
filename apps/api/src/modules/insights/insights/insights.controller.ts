@@ -2,17 +2,10 @@ import {
   Controller,
   Get,
   Query,
-  Param,
   ParseIntPipe,
   DefaultValuePipe,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiQuery,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { InsightsService } from './insights.service';
 import { Public } from '@/common/decorators/public.decorator';
 

@@ -7,8 +7,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
 
 describe('Mempool/TxPool Tests', () => {
   let app: INestApplication;
@@ -19,6 +20,7 @@ describe('Mempool/TxPool Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
   });
 

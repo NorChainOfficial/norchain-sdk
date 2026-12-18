@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { WalletService } from '../../src/modules/wallet/wallet.service';
 import { PolicyService } from '../../src/modules/policy/policy.service';
 import { RpcService } from '../../src/common/services/rpc.service';
@@ -27,6 +28,7 @@ describe('Wallet Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     walletService = moduleFixture.get<WalletService>(WalletService);

@@ -3,7 +3,6 @@ import {
   IsString,
   IsEnum,
   IsOptional,
-  IsObject,
   IsArray,
   MaxLength,
   ArrayMaxSize,

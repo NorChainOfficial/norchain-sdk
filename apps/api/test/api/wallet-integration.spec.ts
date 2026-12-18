@@ -6,8 +6,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { ethers } from 'ethers';
 
 describe('Wallet Integration Tests', () => {
@@ -22,6 +23,7 @@ describe('Wallet Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

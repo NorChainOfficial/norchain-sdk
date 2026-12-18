@@ -1,6 +1,5 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { RpcService } from '@/common/services/rpc.service';
-import { ethers } from 'ethers';
 import { randomBytes } from 'crypto';
 import { MetadataService } from '../metadata/metadata.service';
 

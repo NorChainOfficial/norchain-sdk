@@ -7,8 +7,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
 
 describe('EVM State Transition Tests', () => {
   let app: INestApplication;
@@ -19,6 +20,7 @@ describe('EVM State Transition Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
   });
 

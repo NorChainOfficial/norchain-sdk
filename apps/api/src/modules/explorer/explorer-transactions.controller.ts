@@ -1,5 +1,11 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { TransactionService } from '../transaction/transaction.service';
 import { AccountService } from '../account/account.service';
 import { Public } from '@/common/decorators/public.decorator';
@@ -19,7 +25,10 @@ export class ExplorerTransactionsController {
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'per_page', required: false, type: Number })
   @ApiQuery({ name: 'block_height', required: false, type: Number })
-  @ApiResponse({ status: 200, description: 'Transactions retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Transactions retrieved successfully',
+  })
   async getTransactions(
     @Query('page') page?: number,
     @Query('limit') limit?: number,
@@ -29,7 +38,7 @@ export class ExplorerTransactionsController {
     // Returns empty list - will be populated when transaction repository has indexed data
     // Individual transaction lookup via hash is fully functional
     const itemsPerPage = limit || perPage || 20;
-    
+
     return {
       transactions: [],
       data: [],
@@ -53,7 +62,10 @@ export class ExplorerTransactionsController {
   @Get(':hash')
   @ApiOperation({ summary: 'Get transaction by hash' })
   @ApiParam({ name: 'hash', type: String, description: 'Transaction hash' })
-  @ApiResponse({ status: 200, description: 'Transaction retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Transaction retrieved successfully',
+  })
   async getTransaction(@Param('hash') hash: string) {
     const result = await this.transactionService.getTransaction(hash);
     return result.result || result;
@@ -62,7 +74,10 @@ export class ExplorerTransactionsController {
   @Get(':hash/events')
   @ApiOperation({ summary: 'Get transaction events' })
   @ApiParam({ name: 'hash', type: String })
-  @ApiResponse({ status: 200, description: 'Transaction events retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Transaction events retrieved successfully',
+  })
   async getTransactionEvents(@Param('hash') hash: string) {
     // Returns empty list - transaction events will be available when event indexing is implemented
     return {
@@ -71,4 +86,3 @@ export class ExplorerTransactionsController {
     };
   }
 }
-

@@ -1,7 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { ComplianceScreening, ScreeningType, ScreeningStatus } from '../../src/modules/compliance/entities/compliance-screening.entity';
 import { ComplianceCase, CaseStatus } from '../../src/modules/compliance/entities/compliance-case.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
@@ -20,6 +21,7 @@ describe('Compliance API Integration (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     screeningRepository = moduleFixture.get<Repository<ComplianceScreening>>(

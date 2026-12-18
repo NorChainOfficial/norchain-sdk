@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PaymentsController } from './payments.controller';
 import { PaymentsService } from './payments.service';
@@ -96,9 +97,9 @@ describe('PaymentsController', () => {
       const mockCoupons = [];
       service.getCoupons.mockResolvedValue(mockCoupons as any);
 
-      await controller.getCoupons(
-        { user: { id: 'user-123', orgId: 'org-123' } } as any,
-      );
+      await controller.getCoupons({
+        user: { id: 'user-123', orgId: 'org-123' },
+      } as any);
 
       expect(service.getCoupons).toHaveBeenCalledWith('org-123', undefined);
     });
@@ -176,6 +177,29 @@ describe('PaymentsController', () => {
         CouponStatus.INACTIVE,
         'org-123',
       );
+    });
+  });
+
+  describe("another organization's coupons", () => {
+    const req = { user: { id: 'user-123' } } as any;
+
+    it('can not be listed', async () => {
+      await expect(controller.getCoupons(req, 'org-123')).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(service.getCoupons).not.toHaveBeenCalled();
+    });
+
+    it('can not be changed', async () => {
+      await expect(
+        controller.updateCouponStatus(
+          req,
+          'coupon-123',
+          CouponStatus.INACTIVE,
+          'org-123',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+      expect(service.updateCouponStatus).not.toHaveBeenCalled();
     });
   });
 });

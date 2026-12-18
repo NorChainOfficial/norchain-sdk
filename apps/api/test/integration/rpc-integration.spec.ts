@@ -12,6 +12,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { RpcService } from '../../src/common/services/rpc.service';
 
 describe('RPC Service Integration Tests', () => {
@@ -24,6 +25,7 @@ describe('RPC Service Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     rpcService = moduleFixture.get<RpcService>(RpcService);

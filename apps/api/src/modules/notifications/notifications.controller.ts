@@ -1,10 +1,8 @@
 import {
   Controller,
   Get,
-  Post,
   Patch,
   Delete,
-  Body,
   Param,
   Query,
   UseGuards,
@@ -12,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 
 @ApiTags('Notifications')

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUrl, IsArray, IsEnum } from 'class-validator';
+import { IsUrl, IsArray, IsEnum } from 'class-validator';
 import { WebhookEventType } from '../entities/webhook-subscription.entity';
 
 export class CreateWebhookDto {

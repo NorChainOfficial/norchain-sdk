@@ -1,29 +1,43 @@
 import type { Metadata } from 'next';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
-import BridgeWidget from '../../components/bridge/BridgeWidget';
+import Link from 'next/link';
+import BridgeWidget from '@/components/bridge/BridgeWidget';
+import PageIntro from '@/components/PageIntro';
+import { MarkPair } from '@/components/Marks';
+import { bridgeEnabled } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Bridge to Nor Chain - Cross-Chain Asset Transfer',
-  description: 'Bridge BNB, USDT, and ETH from BSC to Nor Chain in 30 seconds. Low fees, fast transfers.',
+  title: 'Bridge',
+  description: 'Move BNB, USDT and ETH from BNB Smart Chain to NorChain.',
 };
 
 export default function BridgePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      <Header />
-      <div className="pt-24 pb-12 px-4">
-        <div className="max-w-4xl mx-auto text-center mb-12">
-          <h1 className="text-5xl font-bold text-gray-900 mb-4">
-            Bridge Assets to Nor
-          </h1>
-          <p className="text-xl text-gray-600 mb-6">
-            Transfer BNB, USDT, and ETH from BSC to Nor Chain in just 30 seconds
-          </p>
+    <>
+      <PageIntro
+        title="Bridge from BNB Smart Chain"
+        art={
+          <MarkPair
+            from="BNB Smart Chain"
+            to="NorChain"
+            label={bridgeEnabled ? 'BNB, USDT, ETH' : 'Paused'}
+            paused={!bridgeEnabled}
+          />
+        }
+      >
+        Lock BNB, USDT or ETH on BNB Smart Chain and receive the wrapped version on NorChain.
+      </PageIntro>
+      <section className="band">
+        <div className="wrap narrow">
+          {bridgeEnabled ? (
+            <BridgeWidget />
+          ) : (
+            <p className="notice">
+              <strong>Transfers are paused.</strong> We’ll open the bridge when both networks can be reached reliably.
+              Don’t send funds to the bridge contracts directly. <Link href="/network">Network status</Link>
+            </p>
+          )}
         </div>
-        <BridgeWidget />
-      </div>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

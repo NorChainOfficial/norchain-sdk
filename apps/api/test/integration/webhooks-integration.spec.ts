@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { WebhooksService } from '../../src/modules/webhooks/webhooks.service';
 
 describe('Webhooks Integration Tests', () => {
@@ -23,6 +24,7 @@ describe('Webhooks Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     webhooksService = moduleFixture.get<WebhooksService>(WebhooksService);

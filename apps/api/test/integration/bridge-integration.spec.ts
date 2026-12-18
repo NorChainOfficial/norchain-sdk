@@ -10,6 +10,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { BridgeService } from '../../src/modules/bridge/bridge.service';
 import { PolicyService } from '../../src/modules/policy/policy.service';
 import { RpcService } from '../../src/common/services/rpc.service';
@@ -27,6 +28,7 @@ describe('Bridge Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     bridgeService = moduleFixture.get<BridgeService>(BridgeService);

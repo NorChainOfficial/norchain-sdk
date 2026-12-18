@@ -11,7 +11,6 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { TransactionService } from './transaction.service';
 import { BroadcastTransactionDto } from './dto/broadcast-transaction.dto';
 import { Public } from '@/common/decorators/public.decorator';
-import { IsEthereumAddress } from 'class-validator';
 
 @ApiTags('Transaction')
 @Controller('transaction')

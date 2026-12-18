@@ -4,9 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
 } from 'typeorm';
-import { ComplianceScreening } from './compliance-screening.entity';
 
 export enum CaseStatus {
   OPEN = 'open',

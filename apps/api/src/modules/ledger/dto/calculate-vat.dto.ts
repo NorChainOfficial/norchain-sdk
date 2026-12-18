@@ -1,14 +1,8 @@
-import {
-  IsString,
-  IsNumber,
-  IsOptional,
-  IsEnum,
-  IsDateString,
-  Min,
-  Max,
-} from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsDateString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/* Several regions share a rate, so some values repeat. */
+/* eslint-disable @typescript-eslint/no-duplicate-enum-values */
 export enum VatRate {
   NORWAY_STANDARD = 25, // 25% MVA (standard rate)
   NORWAY_REDUCED = 15, // 15% MVA (reduced rate)
@@ -21,6 +15,7 @@ export enum VatRate {
   GCC_STANDARD = 5, // 5% VAT (GCC standard)
   GCC_ZERO = 0, // 0% VAT (GCC zero)
 }
+/* eslint-enable @typescript-eslint/no-duplicate-enum-values */
 
 export enum VatType {
   INPUT = 'input', // VAT on purchases (can be reclaimed)

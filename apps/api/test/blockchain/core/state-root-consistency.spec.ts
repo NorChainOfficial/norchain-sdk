@@ -7,8 +7,9 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
 import { BlockService } from '../../../src/modules/block/block.service';
 
 describe('State Root Consistency Tests (BSC-Style)', () => {
@@ -19,7 +20,7 @@ describe('State Root Consistency Tests (BSC-Style)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication();    configureApp(app);
     await app.init();
     blockService = moduleFixture.get<BlockService>(BlockService);
   });

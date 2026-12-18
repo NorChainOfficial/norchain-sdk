@@ -35,7 +35,6 @@ export class GasService {
         const slow = baseFee; // 1x
         const standard = (baseFee * BigInt(110)) / BigInt(100); // 1.1x
         const fast = (baseFee * BigInt(120)) / BigInt(100); // 1.2x
-        const fastest = (baseFee * BigInt(150)) / BigInt(100); // 1.5x
 
         return {
           LastBlock: currentBlock.toString(),

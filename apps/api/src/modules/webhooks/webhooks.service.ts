@@ -6,10 +6,7 @@ import {
   WebhookEventType,
   WebhookStatus,
 } from './entities/webhook-subscription.entity';
-import {
-  WebhookDelivery,
-  DeliveryStatus,
-} from './entities/webhook-delivery.entity';
+import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { CreateWebhookDto } from './dto/create-webhook.dto';
 import { randomBytes, createHmac } from 'crypto';
 

@@ -19,7 +19,6 @@ import {
 import { DistributeRevenueDto } from './dto/distribute-revenue.dto';
 import { CreateStakingRewardDto } from './dto/create-staking-reward.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { ethers } from 'ethers';
 
 @Injectable()
 export class TreasuryService {

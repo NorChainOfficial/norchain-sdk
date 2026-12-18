@@ -11,6 +11,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../../src/app.module';
+import { configureApp } from '../../src/app.setup';
 import { PaymentsService } from '../../src/modules/payments/payments.service';
 import { PolicyService } from '../../src/modules/policy/policy.service';
 import { LedgerService } from '../../src/modules/ledger/ledger.service';
@@ -29,6 +30,7 @@ describe('Payments Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
 
     paymentsService = moduleFixture.get<PaymentsService>(PaymentsService);
