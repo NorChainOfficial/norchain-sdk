@@ -777,8 +777,6 @@ code {
 .tile {
   display: flex;
   flex-direction: column;
-  justify-content: end;
-  min-height: 13rem;
   padding: 1.75rem;
   border-radius: 20px;
   background: var(--card);
@@ -888,7 +886,6 @@ code {
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     align-items: center;
-    min-height: 24rem;
     padding: 2.5rem;
   }
 }
