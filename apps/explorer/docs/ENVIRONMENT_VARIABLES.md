@@ -32,7 +32,7 @@ NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
 NEXT_PUBLIC_API_URL=https://explorer.example.com/api/v1
 
 # Staging
-NEXT_PUBLIC_API_URL=https://staging-api.xaheen.org/api/v1
+NEXT_PUBLIC_API_URL=https://staging-api.example.com/api/v1
 ```
 
 **Used for:**
@@ -61,7 +61,7 @@ NEXT_PUBLIC_RPC_URL=http://localhost:8545
 NEXT_PUBLIC_RPC_URL=https://rpc.example.com
 
 # Alternative RPC
-NEXT_PUBLIC_RPC_URL=https://rpc2.xaheen.org
+NEXT_PUBLIC_RPC_URL=https://rpc2.example.com
 ```
 
 **Used for:**
@@ -414,7 +414,7 @@ All variables prefixed with `NEXT_PUBLIC_` are exposed to the browser. Never put
 
 **✅ Safe:**
 ```env
-NEXT_PUBLIC_API_URL=https://api.xaheen.org
+NEXT_PUBLIC_API_URL=https://api.example.com
 NEXT_PUBLIC_NETWORK_NAME=Xaheen Chain
 ```
 
