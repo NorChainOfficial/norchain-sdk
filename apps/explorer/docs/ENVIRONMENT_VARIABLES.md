@@ -29,7 +29,7 @@ The base URL for the Xaheen SDK backend API.
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
 
 # Production
-NEXT_PUBLIC_API_URL=https://explorer.xaheen.org/api/v1
+NEXT_PUBLIC_API_URL=https://explorer.example.com/api/v1
 
 # Staging
 NEXT_PUBLIC_API_URL=https://staging-api.xaheen.org/api/v1
@@ -58,7 +58,7 @@ The RPC endpoint for direct blockchain queries.
 NEXT_PUBLIC_RPC_URL=http://localhost:8545
 
 # Production
-NEXT_PUBLIC_RPC_URL=https://rpc.xaheen.org
+NEXT_PUBLIC_RPC_URL=https://rpc.example.com
 
 # Alternative RPC
 NEXT_PUBLIC_RPC_URL=https://rpc2.xaheen.org
@@ -307,7 +307,7 @@ The public URL where the explorer is hosted.
 **Examples:**
 ```env
 # Production
-NEXT_PUBLIC_EXPLORER_URL=https://explorer.xaheen.org
+NEXT_PUBLIC_EXPLORER_URL=https://explorer.example.com
 
 # Development
 NEXT_PUBLIC_EXPLORER_URL=http://localhost:3000

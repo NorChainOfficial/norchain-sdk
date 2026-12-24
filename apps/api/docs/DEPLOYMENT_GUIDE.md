@@ -4,7 +4,7 @@
 
 ```bash
 cd apps/api
-./deploy.sh
+SERVER_HOST=<server> SERVER_USER=<user> SSH_KEY_PATH=<path-to-key> ./deploy.sh
 ```
 
 ## Manual Deployment Steps
@@ -29,7 +29,7 @@ npm run start:prod
 
 #### Option A: Using deploy.sh (Recommended)
 ```bash
-./deploy.sh
+SERVER_HOST=<server> SERVER_USER=<user> SSH_KEY_PATH=<path-to-key> ./deploy.sh
 ```
 
 #### Option B: Manual Deployment
@@ -38,10 +38,10 @@ npm run start:prod
 tar -czf norchain-api-deploy.tar.gz dist/ package.json package-lock.json
 
 # 2. Upload to server
-scp -i ~/.ssh/key.pem norchain-api-deploy.tar.gz ec2-user@44.200.71.179:/tmp/
+scp -i <path-to-key> norchain-api-deploy.tar.gz <user>@<server>:/tmp/
 
 # 3. SSH and deploy
-ssh -i ~/.ssh/key.pem ec2-user@44.200.71.179
+ssh -i <path-to-key> <user>@<server>
 cd /var/www/api.norchain.org
 tar -xzf /tmp/norchain-api-deploy.tar.gz
 npm ci --production
@@ -82,17 +82,17 @@ Ensure `.env.production` is configured on the server with:
 
 3. **SSL Certificate Check:**
    ```bash
-   ssh ec2-user@44.200.71.179 'sudo certbot certificates'
+   ssh <user>@<server> 'sudo certbot certificates'
    ```
 
 3. **PM2 Status:**
    ```bash
-   ssh ec2-user@44.200.71.179 'pm2 status'
+   ssh <user>@<server> 'pm2 status'
    ```
 
 4. **View Logs:**
    ```bash
-   ssh ec2-user@44.200.71.179 'pm2 logs norchain-api'
+   ssh <user>@<server> 'pm2 logs norchain-api'
    ```
 
 ## Troubleshooting
@@ -155,7 +155,7 @@ SSL is automatically configured during deployment via Let's Encrypt. The deploym
 
 **Manual SSL Setup (if needed):**
 ```bash
-ssh ec2-user@44.200.71.179
+ssh <user>@<server>
 sudo certbot --nginx -d api.norchain.org --non-interactive --agree-tos --email admin@norchain.org
 ```
 

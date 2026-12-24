@@ -88,8 +88,8 @@ File: `components/Hero.tsx` (line 37-51)
 ```typescript
 chainId: '0xFDE9',           // 65001 in hex
 chainName: 'NorChain Chain',
-rpcUrls: ['https://rpc.xaheen.org'],
-blockExplorerUrls: ['https://explorer.xaheen.org']
+rpcUrls: ['https://rpc.example.com'],
+blockExplorerUrls: ['https://explorer.example.com']
 ```
 
 ### Update Live Stats
@@ -98,7 +98,7 @@ File: `components/NetworkStats.tsx` (line 16-38)
 
 ```typescript
 // Updates every 3 seconds
-fetch('https://rpc.xaheen.org', {
+fetch('https://rpc.example.com', {
   method: 'POST',
   body: JSON.stringify({
     jsonrpc: '2.0',
@@ -193,9 +193,9 @@ Using Next.js default system fonts for optimal performance.
 ### Configuration
 
 **Chain ID:** 65001 (0xFDE9)  
-**RPC:** https://rpc.xaheen.org  
+**RPC:** https://rpc.example.com  
 **Symbol:** XHT  
-**Explorer:** https://explorer.xaheen.org
+**Explorer:** https://explorer.example.com
 
 ---
 
@@ -210,7 +210,7 @@ Using Next.js default system fonts for optimal performance.
 
 ### Data Sources
 
-All data comes from: `https://rpc.xaheen.org`
+All data comes from: `https://rpc.example.com`
 
 Method: `eth_blockNumber`
 
@@ -303,9 +303,9 @@ gtag('event', 'cta_click', { button: 'launch_app' })
 **File:** `.env.local` (create this file)
 
 ```bash
-NEXT_PUBLIC_RPC_URL=https://rpc.xaheen.org
+NEXT_PUBLIC_RPC_URL=https://rpc.example.com
 NEXT_PUBLIC_CHAIN_ID=65001
-NEXT_PUBLIC_EXPLORER_URL=https://explorer.xaheen.org
+NEXT_PUBLIC_EXPLORER_URL=https://explorer.example.com
 ```
 
 ### HTTPS Only
