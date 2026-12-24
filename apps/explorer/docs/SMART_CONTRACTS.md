@@ -9,7 +9,7 @@ This document lists all deployed smart contracts on Xaheen Chain and provides in
 - **Chain Name:** Xaheen Chain
 - **Chain ID:** 65001 (0xFDE9)
 - **Native Currency:** XHT (Xaheen)
-- **Block Explorer:** https://explorer.example.com
+- **Block Explorer:** your explorer URL (the examples below use `explorer.example.com`)
 
 ## Deployed Smart Contracts
 
@@ -27,7 +27,7 @@ BitcoinBR (BTCBR) is a token deployed on Xaheen Chain representing Bitcoin Brasi
 - **Contract Verified:** ✅ Yes
 
 **Explorer Link:**
-[View on Explorer](https://explorer.example.com/address/0x0cF8e180350253271f4b917CcFb0aCCc4862F262)
+View on your explorer at `/address/0x0cF8e180350253271f4b917CcFb0aCCc4862F262`
 
 **Add to Wallet:**
 ```javascript
@@ -153,13 +153,13 @@ The Xaheen Chain Explorer includes a built-in wallet connector on the homepage t
 2. **Add Xaheen Chain Network** - One-click network addition
 3. **Add BTCBR Token** - One-click token addition
 
-Visit the [Xaheen Explorer](https://explorer.example.com) homepage and scroll to the "Connect Your Wallet" section.
+Visit your explorer homepage and scroll to the "Connect Your Wallet" section.
 
 ## Contract Verification
 
 To verify your smart contract on Xaheen Chain Explorer:
 
-1. Visit https://explorer.example.com/contracts/verify
+1. Open `/contracts/verify` on your explorer
 2. Enter your contract address
 3. Upload source code and constructor arguments
 4. Submit for verification
@@ -189,9 +189,6 @@ Verified contracts will have a green checkmark ✅ in the explorer.
 
 ## Resources
 
-- **Explorer:** https://explorer.example.com
-- **RPC Endpoint:** https://rpc.example.com
-- **WebSocket:** wss://ws.example.com
 - **Documentation:** https://docs.xaheen.org
 - **Support:** support@xaheen.org
 
@@ -203,7 +200,7 @@ All official Xaheen Chain smart contracts will be listed on this page. Always ve
 
 1. Visit the [official Xaheen documentation](https://docs.xaheen.org)
 2. Check this SMART_CONTRACTS.md file in the repository
-3. Verify on the explorer at https://explorer.example.com
+3. Verify it on your explorer
 4. Cross-reference with official announcements
 
 ## Developer Resources

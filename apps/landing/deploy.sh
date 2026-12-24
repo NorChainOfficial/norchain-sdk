@@ -7,6 +7,8 @@
 #   SERVER_HOST   Hostname or IP address of the target server
 #   SERVER_USER   SSH user on the target server
 #   SSH_KEY_PATH  Path to the SSH private key for that user
+#
+# The target server must use yum and have an nginx package available.
 
 set -e
 
