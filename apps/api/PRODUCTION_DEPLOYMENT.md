@@ -28,6 +28,7 @@ NODE_ENV=production
 JWT_SECRET=strong-random-secret-min-32-chars
 DB_PASSWORD=strong-database-password
 CORS_ORIGIN=https://yourdomain.com
+RPC_URL=https://your-node-rpc-url
 ```
 
 ### 3. Start Services

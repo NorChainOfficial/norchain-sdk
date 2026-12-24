@@ -9,7 +9,7 @@ This document lists all deployed smart contracts on Xaheen Chain and provides in
 - **Chain Name:** Xaheen Chain
 - **Chain ID:** 65001 (0xFDE9)
 - **Native Currency:** XHT (Xaheen)
-- **Block Explorer:** https://explorer.xaheen.org
+- **Block Explorer:** your explorer URL (the examples below use `explorer.example.com`)
 
 ## Deployed Smart Contracts
 
@@ -27,7 +27,7 @@ BitcoinBR (BTCBR) is a token deployed on Xaheen Chain representing Bitcoin Brasi
 - **Contract Verified:** ✅ Yes
 
 **Explorer Link:**
-[View on Explorer](https://explorer.xaheen.org/address/0x0cF8e180350253271f4b917CcFb0aCCc4862F262)
+View on your explorer at `/address/0x0cF8e180350253271f4b917CcFb0aCCc4862F262`
 
 **Add to Wallet:**
 ```javascript
@@ -39,7 +39,7 @@ await window.ethereum.request({
       address: '0x0cF8e180350253271f4b917CcFb0aCCc4862F262',
       symbol: 'BTCBR',
       decimals: 0,
-      image: 'https://explorer.xaheen.org/btcbr-logo.png',
+      image: 'https://explorer.example.com/btcbr-logo.png',
     },
   },
 });
@@ -73,13 +73,13 @@ await window.ethereum.request({
   params: [{
     chainId: '0xFDE9', // 65001 in hex
     chainName: 'Xaheen Chain',
-    rpcUrls: ['https://rpc.xaheen.org'],
+    rpcUrls: ['https://rpc.example.com'],
     nativeCurrency: {
       name: 'Xaheen',
       symbol: 'XHT',
       decimals: 18,
     },
-    blockExplorerUrls: ['https://explorer.xaheen.org'],
+    blockExplorerUrls: ['https://explorer.example.com'],
   }],
 });
 ```
@@ -90,7 +90,7 @@ await window.ethereum.request({
 
 ```javascript
 const Web3 = require('web3');
-const web3 = new Web3('https://rpc.xaheen.org');
+const web3 = new Web3('https://rpc.example.com');
 
 const btcbrAddress = '0x0cF8e180350253271f4b917CcFb0aCCc4862F262';
 const btcbrAbi = [
@@ -153,13 +153,13 @@ The Xaheen Chain Explorer includes a built-in wallet connector on the homepage t
 2. **Add Xaheen Chain Network** - One-click network addition
 3. **Add BTCBR Token** - One-click token addition
 
-Visit the [Xaheen Explorer](https://explorer.xaheen.org) homepage and scroll to the "Connect Your Wallet" section.
+Visit your explorer homepage and scroll to the "Connect Your Wallet" section.
 
 ## Contract Verification
 
 To verify your smart contract on Xaheen Chain Explorer:
 
-1. Visit https://explorer.xaheen.org/contracts/verify
+1. Open `/contracts/verify` on your explorer
 2. Enter your contract address
 3. Upload source code and constructor arguments
 4. Submit for verification
@@ -189,9 +189,6 @@ Verified contracts will have a green checkmark ✅ in the explorer.
 
 ## Resources
 
-- **Explorer:** https://explorer.xaheen.org
-- **RPC Endpoint:** https://rpc.xaheen.org
-- **WebSocket:** wss://ws.xaheen.org
 - **Documentation:** https://docs.xaheen.org
 - **Support:** support@xaheen.org
 
@@ -203,7 +200,7 @@ All official Xaheen Chain smart contracts will be listed on this page. Always ve
 
 1. Visit the [official Xaheen documentation](https://docs.xaheen.org)
 2. Check this SMART_CONTRACTS.md file in the repository
-3. Verify on the explorer at https://explorer.xaheen.org
+3. Verify it on your explorer
 4. Cross-reference with official announcements
 
 ## Developer Resources

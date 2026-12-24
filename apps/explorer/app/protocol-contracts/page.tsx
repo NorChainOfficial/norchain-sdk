@@ -331,7 +331,7 @@ export default function ProtocolContractsPage(): JSX.Element {
           <div className="p-4 bg-slate-900 rounded-lg font-mono text-sm">
             <div className="text-gray-400 mb-2">// Example: Connect to NOR Staking</div>
             <div className="text-green-400">const stakingAddress = "0xAe1C7ebcbE42C66a7C03A661505Cc39A5963e286";</div>
-            <div className="text-blue-400">const provider = new ethers.JsonRpcProvider("http://3.91.50.187:8545");</div>
+            <div className="text-blue-400">const provider = new ethers.JsonRpcProvider(RPC_URL);</div>
             <div className="text-yellow-400">const contract = new ethers.Contract(stakingAddress, ABI, provider);</div>
           </div>
         </div>

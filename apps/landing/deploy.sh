@@ -1,13 +1,21 @@
 #!/bin/bash
 
 # NorChain Landing Page Deployment Script
-# Target: norchain.org (44.200.71.179)
+# Target: norchain.org
+#
+# Required environment variables:
+#   SERVER_HOST   Hostname or IP address of the target server
+#   SERVER_USER   SSH user on the target server
+#   SSH_KEY_PATH  Path to the SSH private key for that user
+#
+# The target server must use yum and have an nginx package available.
 
 set -e
 
 # Configuration
-SERVER_IP="44.200.71.179"
-SERVER_USER="ec2-user"
+: "${SERVER_HOST:?Set SERVER_HOST to the target server}"
+: "${SERVER_USER:?Set SERVER_USER to the SSH user on the target server}"
+: "${SSH_KEY_PATH:?Set SSH_KEY_PATH to the SSH private key}"
 DOMAIN="norchain.org"
 APP_NAME="norchain-landing"
 LOCAL_BUILD_PATH="./out"
@@ -25,12 +33,12 @@ tar -czf ${APP_NAME}.tar.gz -C ./out .
 
 # Step 3: Upload to server
 echo "🚀 Uploading to server..."
-scp -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${APP_NAME}.tar.gz ${SERVER_USER}@${SERVER_IP}:/tmp/
-scp -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" nginx.conf ${SERVER_USER}@${SERVER_IP}:/tmp/
+scp -i "${SSH_KEY_PATH}" ${APP_NAME}.tar.gz ${SERVER_USER}@${SERVER_HOST}:/tmp/
+scp -i "${SSH_KEY_PATH}" nginx.conf ${SERVER_USER}@${SERVER_HOST}:/tmp/
 
 # Step 4: Deploy on server
 echo "🔧 Deploying on server..."
-ssh -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${SERVER_USER}@${SERVER_IP} << 'EOF'
+ssh -i "${SSH_KEY_PATH}" ${SERVER_USER}@${SERVER_HOST} << 'EOF'
   # Create backup of current deployment
   sudo mkdir -p /var/backups/norchain.org
   if [ -d "/var/www/norchain.org" ]; then
@@ -52,7 +60,7 @@ ssh -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${SERV
   
   # Install nginx and configure
   sudo yum update -y
-  sudo amazon-linux-extras install nginx1 -y || sudo yum install nginx -y
+  sudo yum install nginx -y
   
   # Configure nginx
   sudo cp /tmp/nginx.conf /etc/nginx/sites-available/norchain.org 2>/dev/null || sudo cp /tmp/nginx.conf /etc/nginx/conf.d/norchain.org.conf

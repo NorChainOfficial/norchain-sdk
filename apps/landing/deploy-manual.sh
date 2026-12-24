@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Manual Deployment Script for norchain.org
-# Run this script ON THE SERVER (44.200.71.179) after uploading files
+# Run this script ON THE SERVER after uploading files
 
 set -e
 

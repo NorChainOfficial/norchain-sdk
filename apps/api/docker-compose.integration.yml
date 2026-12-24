@@ -65,8 +65,10 @@ services:
       - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
       - SUPABASE_DB_URL=${SUPABASE_DB_URL}
       - JWT_SECRET=${JWT_SECRET:-test-secret-key}
-      - RPC_URL=${RPC_URL:-https://rpc.xaheen.org}
+      - RPC_URL=${RPC_URL:-http://host.docker.internal:8545}
       - CHAIN_ID=${CHAIN_ID:-65001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres-integration:
         condition: service_healthy

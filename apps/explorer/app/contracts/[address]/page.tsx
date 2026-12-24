@@ -141,7 +141,7 @@ export default function ContractDetailPage(): JSX.Element {
         // Silently ignore ENS errors (network doesn't support ENS)
         if (err?.code !== 'UNSUPPORTED_OPERATION' || !err?.message?.includes('ENS')) {
           console.error('Error fetching contract details:', err);
-          setError(err.message || 'Failed to fetch contract details from blockchain. Please ensure the RPC endpoint (http://3.91.50.187:8545) is accessible.');
+          setError(err.message || 'Failed to fetch contract details from blockchain. Please ensure the RPC endpoint is accessible.');
         }
       } finally {
         setLoading(false);

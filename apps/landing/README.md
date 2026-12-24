@@ -28,7 +28,7 @@ This is the public-facing landing page for NorChain Chain, built with **Next.js 
 ```typescript
 // Automatically adds NorChain Chain to MetaMask
 Chain ID: 65001 (0xFDE9)
-RPC: https://rpc.xaheen.org
+RPC: https://rpc.norchain.org
 Symbol: XHT
 ```
 
@@ -81,7 +81,7 @@ apps/landing/
 
 ```mermaid
 graph LR
-    A[RPC: rpc.xaheen.org] --> B[Hero Component]
+    A[RPC: rpc.norchain.org] --> B[Hero Component]
     A --> C[NetworkStats Component]
     A --> D[CharityImpact Component]
     B --> E[Live Block Height]
@@ -124,7 +124,7 @@ Create `.env.local`:
 
 ```bash
 # RPC Endpoint
-NEXT_PUBLIC_RPC_URL=https://rpc.xaheen.org
+NEXT_PUBLIC_RPC_URL=https://rpc.norchain.org
 
 # Chain Configuration
 NEXT_PUBLIC_CHAIN_ID=65001
@@ -147,8 +147,8 @@ NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
     symbol: 'XHT',
     decimals: 18
   },
-  rpcUrls: ['https://rpc.xaheen.org'],
-  blockExplorerUrls: ['https://explorer.xaheen.org']
+  rpcUrls: ['https://rpc.norchain.org'],
+  blockExplorerUrls: ['https://explorer.norchain.org']
 }
 ```
 
@@ -197,7 +197,7 @@ The landing page fetches real-time data from the NorChain blockchain:
 
 ```typescript
 // Fetch current block number
-const response = await fetch('https://rpc.xaheen.org', {
+const response = await fetch('https://rpc.norchain.org', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
@@ -304,7 +304,7 @@ const csp = {
   'script-src': ["'self'", "'unsafe-eval'", "'unsafe-inline'"],
   'style-src': ["'self'", "'unsafe-inline'"],
   'img-src': ["'self'", 'data:', 'https:'],
-  'connect-src': ["'self'", 'https://rpc.xaheen.org'],
+  'connect-src': ["'self'", 'https://rpc.norchain.org'],
 }
 ```
 
@@ -398,7 +398,7 @@ pnpm start
 ## 📚 Additional Resources
 
 - [NorChain Docs](https://docs.xaheen.org)
-- [Block Explorer](https://explorer.xaheen.org)
+- [Block Explorer](https://explorer.norchain.org)
 - [GitHub](https://github.com/xaheen)
 - [Discord Community](https://discord.gg/xaheen)
 

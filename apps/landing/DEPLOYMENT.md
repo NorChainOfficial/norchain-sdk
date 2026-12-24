@@ -1,21 +1,21 @@
 # NorChain Landing Page Deployment Guide
 
-Deploy the transformed NorChain infrastructure landing page to **norchain.org** (44.200.71.179).
+Deploy the transformed NorChain infrastructure landing page to **norchain.org**.
 
 ## 🚀 Quick Deployment
 
 ### Prerequisites
-- SSH access to server: `ubuntu@44.200.71.179`
-- Domain `norchain.org` pointed to `44.200.71.179`
+- SSH access to server: `<user>@<server>`
+- Domain `norchain.org` pointed to your server's IP address
 
 ### 1. Server Setup (One-time)
 ```bash
 # Upload nginx config and setup script to server
-scp nginx.conf ubuntu@44.200.71.179:/tmp/
-scp setup-server.sh ubuntu@44.200.71.179:/tmp/
+scp nginx.conf <user>@<server>:/tmp/
+scp setup-server.sh <user>@<server>:/tmp/
 
 # SSH into server and run setup
-ssh ubuntu@44.200.71.179
+ssh <user>@<server>
 chmod +x /tmp/setup-server.sh
 sudo /tmp/setup-server.sh
 ```
@@ -23,7 +23,7 @@ sudo /tmp/setup-server.sh
 ### 2. Deploy Landing Page
 ```bash
 # From your local machine, run the deployment script
-./deploy.sh
+SERVER_HOST=<server> SERVER_USER=<user> SSH_KEY_PATH=<path-to-key> ./deploy.sh
 ```
 
 ## 📋 Manual Deployment Steps
@@ -42,12 +42,12 @@ tar -czf norchain-landing.tar.gz -C ./out .
 
 ### 3. Upload to Server
 ```bash
-scp norchain-landing.tar.gz ubuntu@44.200.71.179:/tmp/
+scp norchain-landing.tar.gz <user>@<server>:/tmp/
 ```
 
 ### 4. Deploy on Server
 ```bash
-ssh ubuntu@44.200.71.179
+ssh <user>@<server>
 
 # Backup existing files
 sudo mkdir -p /var/backups/norchain.org
@@ -87,8 +87,8 @@ The `nginx.conf` file is configured for:
 
 Ensure `norchain.org` DNS points to:
 ```
-A Record: norchain.org → 44.200.71.179
-A Record: www.norchain.org → 44.200.71.179
+A Record: norchain.org → <server-ip>
+A Record: www.norchain.org → <server-ip>
 ```
 
 ## 🔒 SSL Configuration (Optional)
@@ -157,7 +157,7 @@ Create `curl-format.txt`:
 
 To update the deployment:
 1. Make changes locally
-2. Run `./deploy.sh`
+2. Run `./deploy.sh` with `SERVER_HOST`, `SERVER_USER` and `SSH_KEY_PATH` set
 3. Verify at `http://norchain.org`
 
 ## 📞 Support
