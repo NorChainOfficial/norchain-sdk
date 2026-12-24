@@ -3,12 +3,12 @@
 ## Production Infrastructure
 
 ### DNS Configuration
-The following DNS A records are configured for production:
+Create the following DNS A records for production, using your own domain:
 
 ```
-explorer.xaheen.org → 3.91.50.187  (HTTPS)
-rpc.xaheen.org      → 3.91.50.187  (HTTPS)
-ws.xaheen.org       → 3.91.50.187  (WSS - WebSocket Secure)
+explorer.example.com → <server-ip>  (HTTPS)
+rpc.example.com      → <server-ip>  (HTTPS)
+ws.example.com       → <server-ip>  (WSS - WebSocket Secure)
 ```
 
 **Note:** All production endpoints must use HTTPS/WSS (TLS encrypted connections)
@@ -38,8 +38,8 @@ npm run dev
 
 1. Ensure `.env.production` is configured with production values:
 ```env
-NEXT_PUBLIC_API_URL=https://explorer.xaheen.org/api/v1
-NEXT_PUBLIC_RPC_URL=https://rpc.xaheen.org
+NEXT_PUBLIC_API_URL=https://explorer.example.com/api/v1
+NEXT_PUBLIC_RPC_URL=https://rpc.example.com
 NEXT_PUBLIC_NETWORK_NAME=Xaheen Chain
 ```
 
@@ -130,9 +130,9 @@ vercel --prod
 
 3. Configure environment variables in Vercel dashboard
 
-### Option 4: AWS EC2 Deployment
+### Option 4: Ubuntu Server Deployment
 
-1. Launch EC2 instance (Ubuntu 22.04 LTS recommended)
+1. Provision a server (Ubuntu 22.04 LTS recommended)
 
 2. Install Node.js and dependencies:
 ```bash
@@ -153,7 +153,7 @@ npm run build
 ```nginx
 server {
     listen 80;
-    server_name explorer.xaheen.org;
+    server_name explorer.example.com;
 
     location / {
         proxy_pass http://localhost:3000;
@@ -171,12 +171,12 @@ server {
 sudo apt-get install certbot python3-certbot-nginx
 
 # Get certificates for all domains
-sudo certbot --nginx -d explorer.xaheen.org -d rpc.xaheen.org -d ws.xaheen.org
+sudo certbot --nginx -d explorer.example.com -d rpc.example.com -d ws.example.com
 
 # Or get them separately
-sudo certbot --nginx -d explorer.xaheen.org
-sudo certbot --nginx -d rpc.xaheen.org
-sudo certbot --nginx -d ws.xaheen.org
+sudo certbot --nginx -d explorer.example.com
+sudo certbot --nginx -d rpc.example.com
+sudo certbot --nginx -d ws.example.com
 ```
 
 ## Nginx Configuration
@@ -199,24 +199,24 @@ upstream xaheen_websocket {
 # Redirect HTTP to HTTPS for explorer
 server {
     listen 80;
-    server_name explorer.xaheen.org;
+    server_name explorer.example.com;
     return 301 https://$server_name$request_uri;
 }
 
 # Redirect HTTP to HTTPS for WebSocket
 server {
     listen 80;
-    server_name ws.xaheen.org;
+    server_name ws.example.com;
     return 301 https://$server_name$request_uri;
 }
 
 # Explorer frontend
 server {
     listen 443 ssl http2;
-    server_name explorer.xaheen.org;
+    server_name explorer.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/explorer.xaheen.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/explorer.xaheen.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/explorer.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/explorer.example.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -264,10 +264,10 @@ server {
 # WebSocket server
 server {
     listen 443 ssl http2;
-    server_name ws.xaheen.org;
+    server_name ws.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/ws.xaheen.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/ws.xaheen.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/ws.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ws.example.com/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -318,16 +318,16 @@ The explorer requires the Xaheen SDK backend API to be running. Ensure the backe
 ### Backend Health Checks
 ```bash
 # API Health Check
-curl https://explorer.xaheen.org/api/v1/stats
+curl https://explorer.example.com/api/v1/stats
 
 # WebSocket Health Check (HTTP)
-curl https://ws.xaheen.org/health
+curl https://ws.example.com/health
 
 # WebSocket Connection Test
-wscat -c wss://ws.xaheen.org
+wscat -c wss://ws.example.com
 
 # Or using JavaScript
-node -e "const ws = new (require('ws'))('wss://ws.xaheen.org'); ws.on('open', () => console.log('Connected!'));"
+node -e "const ws = new (require('ws'))('wss://ws.example.com'); ws.on('open', () => console.log('Connected!'));"
 ```
 
 ## Monitoring and Maintenance
@@ -335,11 +335,11 @@ node -e "const ws = new (require('ws'))('wss://ws.xaheen.org'); ws.on('open', ()
 ### Health Checks
 
 Monitor the following endpoints:
-- Frontend: `https://explorer.xaheen.org/`
-- API: `https://explorer.xaheen.org/api/v1/stats`
-- RPC: `https://rpc.xaheen.org/`
-- WebSocket: `wss://ws.xaheen.org/` (WebSocket connection)
-- WebSocket Health: `https://ws.xaheen.org/health` (HTTP check)
+- Frontend: `https://explorer.example.com/`
+- API: `https://explorer.example.com/api/v1/stats`
+- RPC: `https://rpc.example.com/`
+- WebSocket: `wss://ws.example.com/` (WebSocket connection)
+- WebSocket Health: `https://ws.example.com/health` (HTTP check)
 
 ### Log Management
 
@@ -464,13 +464,13 @@ For deployment support, contact:
 Before deploying to production:
 
 - [ ] Environment variables configured (.env.production)
-- [ ] Backend API accessible (https://explorer.xaheen.org/api/v1)
-- [ ] RPC endpoint responsive (https://rpc.xaheen.org)
-- [ ] WebSocket server running (wss://ws.xaheen.org)
+- [ ] Backend API accessible (https://explorer.example.com/api/v1)
+- [ ] RPC endpoint responsive (https://rpc.example.com)
+- [ ] WebSocket server running (wss://ws.example.com)
 - [ ] SSL certificates installed for all 3 domains
-  - [ ] explorer.xaheen.org
-  - [ ] rpc.xaheen.org
-  - [ ] ws.xaheen.org
+  - [ ] explorer.example.com
+  - [ ] rpc.example.com
+  - [ ] ws.example.com
 - [ ] Nginx configured and tested
 - [ ] WebSocket proxying working correctly
 - [ ] Monitoring setup (PM2/Docker logs)
@@ -479,10 +479,10 @@ Before deploying to production:
   - [ ] Port 80 (HTTP redirect)
 - [ ] Backup strategy in place
 - [ ] Health checks passing
-  - [ ] Frontend: https://explorer.xaheen.org/
-  - [ ] API: https://explorer.xaheen.org/api/v1/stats
-  - [ ] RPC: https://rpc.xaheen.org/
-  - [ ] WebSocket: wss://ws.xaheen.org/
+  - [ ] Frontend: https://explorer.example.com/
+  - [ ] API: https://explorer.example.com/api/v1/stats
+  - [ ] RPC: https://rpc.example.com/
+  - [ ] WebSocket: wss://ws.example.com/
 - [ ] Performance testing completed
 - [ ] Security headers configured
 - [ ] DNS records verified (3 A records)

@@ -507,8 +507,8 @@ pnpm start
 
 ### Environment Variables
 ```env
-NEXT_PUBLIC_RPC_URL=https://rpc.xaheen.org
-NEXT_PUBLIC_WS_URL=wss://ws.xaheen.org
+NEXT_PUBLIC_RPC_URL=https://rpc.example.com
+NEXT_PUBLIC_WS_URL=wss://ws.example.com
 NEXT_PUBLIC_CHAIN_ID=65001
 NEXT_PUBLIC_ANTHROPIC_API_KEY=your_key_here
 ```

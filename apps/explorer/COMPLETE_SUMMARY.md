@@ -34,13 +34,6 @@ Professional blockchain explorer for Xaheen Chain built with Next.js 14, replaci
 ```
 
 ### 2. Production Deployment Configuration
-**DNS Records:**
-```
-A explorer.xaheen.org → 3.91.50.187 (HTTPS)
-A rpc.xaheen.org → 3.91.50.187 (HTTPS)
-A ws.xaheen.org → 3.91.50.187 (WSS)
-```
-
 **Environment Files:**
 - `.env.production` - Production configuration with HTTPS/WSS endpoints
 - `.env.local` - Local development configuration
@@ -56,7 +49,7 @@ A ws.xaheen.org → 3.91.50.187 (WSS)
 **File:** `DEPLOYMENT.md` (480+ lines)
 
 **Includes:**
-- 4 deployment options (Docker, PM2, Vercel, AWS EC2)
+- 4 deployment options (Docker, PM2, Vercel, Ubuntu server)
 - Complete Nginx configuration with WebSocket support
 - SSL certificate setup for all 3 domains
 - Health checks for all endpoints

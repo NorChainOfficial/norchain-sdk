@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Server Setup Script for norchain.org
-# Run this on the target server (44.200.71.179)
+# Run this on the target server
 
 set -e
 
@@ -75,6 +75,6 @@ sudo chown www-data:www-data /var/www/norchain.org/index.html
 echo "✅ Server setup complete!"
 echo "🌐 Test: http://norchain.org"
 echo "📋 Next steps:"
-echo "   1. Point norchain.org domain to this server (44.200.71.179)"
+echo "   1. Point norchain.org domain to this server"
 echo "   2. Run deployment script from local machine"
 echo "   3. Configure SSL with Let's Encrypt (optional)"

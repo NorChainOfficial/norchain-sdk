@@ -108,13 +108,6 @@ RPC: https://rpc.xaheen.org
 WebSocket: wss://ws.xaheen.org
 ```
 
-### DNS Records
-```
-A explorer.xaheen.org → 3.91.50.187 (HTTPS)
-A rpc.xaheen.org → 3.91.50.187 (HTTPS)
-A ws.xaheen.org → 3.91.50.187 (WSS)
-```
-
 ## New Documentation
 
 ### Created Files:

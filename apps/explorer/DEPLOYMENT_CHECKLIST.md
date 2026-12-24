@@ -12,17 +12,17 @@ Decimals: 18
 
 ### Production Endpoints
 ```
-Explorer: https://explorer.xaheen.org
-RPC: https://rpc.xaheen.org
-WebSocket: wss://ws.xaheen.org
-API: https://explorer.xaheen.org/api/v1
+Explorer: https://explorer.example.com
+RPC: https://rpc.example.com
+WebSocket: wss://ws.example.com
+API: https://explorer.example.com/api/v1
 ```
 
-### DNS A Records (All point to 3.91.50.187)
+### DNS A Records (all point to your server)
 ```
-A explorer.xaheen.org → 3.91.50.187 (HTTPS)
-A rpc.xaheen.org → 3.91.50.187 (HTTPS)
-A ws.xaheen.org → 3.91.50.187 (WSS)
+A explorer.example.com → <server-ip> (HTTPS)
+A rpc.example.com → <server-ip> (HTTPS)
+A ws.example.com → <server-ip> (WSS)
 ```
 
 ## Wallet Integration
@@ -32,19 +32,19 @@ A ws.xaheen.org → 3.91.50.187 (WSS)
 {
   chainId: '0xFDE9', // 65001 in hex
   chainName: 'Xaheen Chain',
-  rpcUrls: ['https://rpc.xaheen.org'],
+  rpcUrls: ['https://rpc.example.com'],
   nativeCurrency: {
     name: 'XHN',
     symbol: 'XHN',
     decimals: 18,
   },
-  blockExplorerUrls: ['https://explorer.xaheen.org'],
+  blockExplorerUrls: ['https://explorer.example.com'],
 }
 ```
 
 ### One-Click Network Addition
 Users can add the network directly from the homepage wallet connector:
-1. Visit https://explorer.xaheen.org
+1. Visit https://explorer.example.com
 2. Scroll to "Connect Your Wallet" section
 3. Connect wallet (MetaMask/Trust Wallet/Ledger)
 4. Click "Add Xaheen Network" button
@@ -62,14 +62,14 @@ Users can add the network directly from the homepage wallet connector:
 ### Backend Requirements
 - [ ] Xaheen SDK backend deployed and running
 - [ ] PostgreSQL database configured
-- [ ] Backend API accessible at https://explorer.xaheen.org/api/v1
-- [ ] RPC endpoint responsive at https://rpc.xaheen.org
-- [ ] WebSocket server running at wss://ws.xaheen.org
+- [ ] Backend API accessible at https://explorer.example.com/api/v1
+- [ ] RPC endpoint responsive at https://rpc.example.com
+- [ ] WebSocket server running at wss://ws.example.com
 
 ### SSL Certificates
-- [ ] Certificate for explorer.xaheen.org
-- [ ] Certificate for rpc.xaheen.org
-- [ ] Certificate for ws.xaheen.org
+- [ ] Certificate for explorer.example.com
+- [ ] Certificate for rpc.example.com
+- [ ] Certificate for ws.example.com
 
 ### Nginx Configuration
 - [ ] Reverse proxy configured for frontend (port 3000)
@@ -81,31 +81,31 @@ Users can add the network directly from the homepage wallet connector:
 ### DNS Verification
 ```bash
 # Verify DNS records
-dig explorer.xaheen.org
-dig rpc.xaheen.org
-dig ws.xaheen.org
+dig explorer.example.com
+dig rpc.example.com
+dig ws.example.com
 
-# All should return: 3.91.50.187
+# All should return: <server-ip>
 ```
 
 ### Health Checks
 ```bash
 # Frontend
-curl https://explorer.xaheen.org
+curl https://explorer.example.com
 
 # API
-curl https://explorer.xaheen.org/api/v1/stats
+curl https://explorer.example.com/api/v1/stats
 
 # RPC
-curl -X POST https://rpc.xaheen.org \
+curl -X POST https://rpc.example.com \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
 
 # WebSocket (HTTP check)
-curl https://ws.xaheen.org/health
+curl https://ws.example.com/health
 
 # WebSocket (Connection test)
-wscat -c wss://ws.xaheen.org
+wscat -c wss://ws.example.com
 ```
 
 ## Deployment Steps
@@ -161,9 +161,9 @@ sudo systemctl reload nginx
 sudo apt-get install certbot python3-certbot-nginx
 
 # Get certificates for all domains
-sudo certbot --nginx -d explorer.xaheen.org
-sudo certbot --nginx -d rpc.xaheen.org
-sudo certbot --nginx -d ws.xaheen.org
+sudo certbot --nginx -d explorer.example.com
+sudo certbot --nginx -d rpc.example.com
+sudo certbot --nginx -d ws.example.com
 
 # Verify auto-renewal
 sudo certbot renew --dry-run
@@ -250,7 +250,7 @@ tail -f /var/log/nginx/error.log
 ### Issue: Real-time updates not working
 **Solution:**
 - Check WebSocket server is running
-- Verify wss://ws.xaheen.org is accessible
+- Verify wss://ws.example.com is accessible
 - Check browser console for WebSocket errors
 - Ensure Nginx WebSocket proxy is configured correctly
 

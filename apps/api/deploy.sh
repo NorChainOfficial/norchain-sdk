@@ -1,13 +1,19 @@
 #!/bin/bash
 
 # NorChain API Deployment Script
-# Target: api.norchain.org (44.200.71.179)
+# Target: api.norchain.org
+#
+# Required environment variables:
+#   SERVER_HOST   Hostname or IP address of the target server
+#   SERVER_USER   SSH user on the target server
+#   SSH_KEY_PATH  Path to the SSH private key for that user
 
 set -e
 
 # Configuration
-SERVER_IP="44.200.71.179"
-SERVER_USER="ec2-user"
+: "${SERVER_HOST:?Set SERVER_HOST to the target server}"
+: "${SERVER_USER:?Set SERVER_USER to the SSH user on the target server}"
+: "${SSH_KEY_PATH:?Set SSH_KEY_PATH to the SSH private key}"
 DOMAIN="api.norchain.org"
 APP_NAME="norchain-api"
 LOCAL_BUILD_PATH="./dist"
@@ -47,14 +53,12 @@ tar -czf ${DEPLOY_PACKAGE} \
 
 # Step 3: Upload to server
 echo "🚀 Uploading to server..."
-KEY_PATH="/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem"
-
-scp -i "${KEY_PATH}" ${DEPLOY_PACKAGE} ${SERVER_USER}@${SERVER_IP}:/tmp/
-scp -i "${KEY_PATH}" nginx.conf ${SERVER_USER}@${SERVER_IP}:/tmp/ 2>/dev/null || echo "⚠️  nginx.conf not found, will create default"
+scp -i "${SSH_KEY_PATH}" ${DEPLOY_PACKAGE} ${SERVER_USER}@${SERVER_HOST}:/tmp/
+scp -i "${SSH_KEY_PATH}" nginx.conf ${SERVER_USER}@${SERVER_HOST}:/tmp/ 2>/dev/null || echo "⚠️  nginx.conf not found, will create default"
 
 # Step 4: Deploy on server
 echo "🔧 Deploying on server..."
-ssh -i "${KEY_PATH}" ${SERVER_USER}@${SERVER_IP} << EOF
+ssh -i "${SSH_KEY_PATH}" ${SERVER_USER}@${SERVER_HOST} << EOF
   set -e
   
   echo "📦 Extracting deployment package..."
@@ -116,7 +120,7 @@ ssh -i "${KEY_PATH}" ${SERVER_USER}@${SERVER_IP} << EOF
   # Configure nginx
   echo "🔧 Configuring nginx..."
   sudo yum update -y
-  sudo amazon-linux-extras install nginx1 -y || sudo yum install nginx -y
+  sudo yum install nginx -y
   
   # Install Certbot for SSL
   echo "🔒 Installing Certbot for SSL..."
@@ -224,7 +228,7 @@ NGINX_CONFIG
   echo "🔒 Obtaining SSL certificate from Let's Encrypt..."
   sudo certbot --nginx -d ${DOMAIN} --non-interactive --agree-tos --email ${EMAIL} --redirect || {
     echo "⚠️  SSL certificate setup failed. You may need to:"
-    echo "   1. Ensure DNS A record points ${DOMAIN} to ${SERVER_IP}"
+    echo "   1. Ensure DNS A record points ${DOMAIN} to ${SERVER_HOST}"
     echo "   2. Run manually: sudo certbot --nginx -d ${DOMAIN}"
   }
   
@@ -252,10 +256,10 @@ if [ "$HTTPS_STATUS" -eq 200 ]; then
     echo "✅ HTTPS health check passed!"
 elif [ "$HTTP_STATUS" -eq 200 ]; then
     echo "⚠️  API accessible via HTTP but HTTPS not configured yet"
-    echo "💡 Run: ssh ${SERVER_USER}@${SERVER_IP} 'sudo certbot --nginx -d ${DOMAIN}'"
+    echo "💡 Run: ssh ${SERVER_USER}@${SERVER_HOST} 'sudo certbot --nginx -d ${DOMAIN}'"
 else
     echo "⚠️  API returned HTTP status: HTTPS=$HTTPS_STATUS, HTTP=$HTTP_STATUS"
-    echo "💡 Check PM2 logs: ssh ${SERVER_USER}@${SERVER_IP} 'pm2 logs ${PM2_APP_NAME}'"
+    echo "💡 Check PM2 logs: ssh ${SERVER_USER}@${SERVER_HOST} 'pm2 logs ${PM2_APP_NAME}'"
 fi
 
 # Cleanup local files
@@ -267,9 +271,9 @@ echo "🌐 API URL: https://${DOMAIN}"
 echo "📚 API Docs: https://${DOMAIN}/api-docs"
 echo "❤️  Health Check: https://${DOMAIN}/api/v1/health"
 echo ""
-echo "📊 PM2 Dashboard: ssh ${SERVER_USER}@${SERVER_IP} 'pm2 monit'"
-echo "📝 View Logs: ssh ${SERVER_USER}@${SERVER_IP} 'pm2 logs ${PM2_APP_NAME}'"
-echo "🔄 Restart: ssh ${SERVER_USER}@${SERVER_IP} 'pm2 restart ${PM2_APP_NAME}'"
+echo "📊 PM2 Dashboard: ssh ${SERVER_USER}@${SERVER_HOST} 'pm2 monit'"
+echo "📝 View Logs: ssh ${SERVER_USER}@${SERVER_HOST} 'pm2 logs ${PM2_APP_NAME}'"
+echo "🔄 Restart: ssh ${SERVER_USER}@${SERVER_HOST} 'pm2 restart ${PM2_APP_NAME}'"
 echo ""
 echo "🔒 SSL Certificate:"
 echo "   - Auto-renewal: sudo certbot renew --dry-run"

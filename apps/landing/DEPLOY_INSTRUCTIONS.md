@@ -5,15 +5,15 @@
 ### 1. Upload Files to Server
 ```bash
 # From your local machine, upload the necessary files
-scp norchain-landing.tar.gz ubuntu@44.200.71.179:/tmp/
-scp nginx.conf ubuntu@44.200.71.179:/tmp/
-scp deploy-manual.sh ubuntu@44.200.71.179:/tmp/
+scp norchain-landing.tar.gz <user>@<server>:/tmp/
+scp nginx.conf <user>@<server>:/tmp/
+scp deploy-manual.sh <user>@<server>:/tmp/
 ```
 
 ### 2. SSH into Server and Deploy
 ```bash
 # SSH into the server
-ssh ubuntu@44.200.71.179
+ssh <user>@<server>
 
 # Make the script executable and run it
 chmod +x /tmp/deploy-manual.sh
@@ -60,10 +60,10 @@ After deployment, verify:
 
 ## DNS Requirements
 
-Ensure these DNS records point to 44.200.71.179:
+Ensure these DNS records point to your server:
 ```
-A    norchain.org       44.200.71.179
-A    www.norchain.org   44.200.71.179
+A    norchain.org       <server-ip>
+A    www.norchain.org   <server-ip>
 ```
 
 ## Files Ready for Deployment

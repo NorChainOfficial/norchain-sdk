@@ -1,13 +1,19 @@
 #!/bin/bash
 
 # NorChain Documentation Deployment Script
-# Target: docs.norchain.org (44.200.71.179)
+# Target: docs.norchain.org
+#
+# Required environment variables:
+#   SERVER_HOST   Hostname or IP address of the target server
+#   SERVER_USER   SSH user on the target server
+#   SSH_KEY_PATH  Path to the SSH private key for that user
 
 set -e
 
 # Configuration
-SERVER_IP="44.200.71.179"
-SERVER_USER="ec2-user"
+: "${SERVER_HOST:?Set SERVER_HOST to the target server}"
+: "${SERVER_USER:?Set SERVER_USER to the SSH user on the target server}"
+: "${SSH_KEY_PATH:?Set SSH_KEY_PATH to the SSH private key}"
 DOMAIN="docs.norchain.org"
 APP_NAME="norchain-docs"
 LOCAL_BUILD_PATH="./out"
@@ -25,12 +31,12 @@ tar -czf ${APP_NAME}.tar.gz -C ./out .
 
 # Step 3: Upload to server
 echo "🚀 Uploading to server..."
-scp -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${APP_NAME}.tar.gz ${SERVER_USER}@${SERVER_IP}:/tmp/
-scp -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" nginx.conf ${SERVER_USER}@${SERVER_IP}:/tmp/docs-nginx.conf
+scp -i "${SSH_KEY_PATH}" ${APP_NAME}.tar.gz ${SERVER_USER}@${SERVER_HOST}:/tmp/
+scp -i "${SSH_KEY_PATH}" nginx.conf ${SERVER_USER}@${SERVER_HOST}:/tmp/docs-nginx.conf
 
 # Step 4: Deploy on server
 echo "🔧 Deploying on server..."
-ssh -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${SERVER_USER}@${SERVER_IP} << 'EOF'
+ssh -i "${SSH_KEY_PATH}" ${SERVER_USER}@${SERVER_HOST} << 'EOF'
   # Create backup of current deployment
   sudo mkdir -p /var/backups/docs.norchain.org
   if [ -d "/var/www/docs.norchain.org" ]; then
@@ -47,12 +53,12 @@ ssh -i "/Volumes/Development/sahalat/blockchain-v2/bsc-validator-key.pem" ${SERV
   tar -xzf /tmp/norchain-docs.tar.gz
 
   # Set proper permissions
-  sudo chown -R nginx:nginx /var/www/docs.norchain.org 2>/dev/null || sudo chown -R www-data:www-data /var/www/docs.norchain.org 2>/dev/null || sudo chown -R ec2-user:ec2-user /var/www/docs.norchain.org
+  sudo chown -R nginx:nginx /var/www/docs.norchain.org 2>/dev/null || sudo chown -R www-data:www-data /var/www/docs.norchain.org 2>/dev/null || sudo chown -R $USER:$USER /var/www/docs.norchain.org
   sudo chmod -R 755 /var/www/docs.norchain.org
 
   # Install nginx if not present
   sudo yum update -y
-  sudo amazon-linux-extras install nginx1 -y 2>/dev/null || sudo yum install nginx -y
+  sudo yum install nginx -y
 
   # Configure nginx
   sudo cp /tmp/docs-nginx.conf /etc/nginx/sites-available/docs.norchain.org 2>/dev/null || sudo cp /tmp/docs-nginx.conf /etc/nginx/conf.d/docs.norchain.org.conf
